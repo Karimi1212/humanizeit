@@ -6,27 +6,9 @@
 <title>HumanizeIt — Turn AI Text Into Human Writing Instantly</title>
 <meta name="description" content="The most powerful free AI humanizer. Paste AI text and get natural human writing in seconds.">
 <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg: #050508;
-  --surface: #0d0d12;
-  --surface2: #13131a;
-  --surface3: #1a1a24;
-  --border: rgba(255,255,255,0.06);
-  --border2: rgba(255,255,255,0.1);
-  --border3: rgba(255,255,255,0.16);
-  --text: #eeeef0;
-  --text2: rgba(238,238,240,0.6);
-  --text3: rgba(238,238,240,0.35);
-  --accent: #7c6dfa;
-  --accent2: #a78bfa;
-  --accent-glow: rgba(124,109,250,0.15);
-  --accent-glow2: rgba(124,109,250,0.06);
-  --green: #4ade80;
-  --green-dim: rgba(74,222,128,0.1);
-  --red: #f87171;
-  --red-dim: rgba(248,113,113,0.1);
-}
+:root{--bg:#050508;--surface:#0d0d12;--surface2:#13131a;--surface3:#1a1a24;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--border3:rgba(255,255,255,0.16);--text:#eeeef0;--text2:rgba(238,238,240,0.6);--text3:rgba(238,238,240,0.35);--accent:#7c6dfa;--accent2:#a78bfa;--accent-glow:rgba(124,109,250,0.15);--accent-glow2:rgba(124,109,250,0.06);--green:#4ade80;--green-dim:rgba(74,222,128,0.1);--red:#f87171;--red-dim:rgba(248,113,113,0.1)}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:'Satoshi',sans-serif;font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
@@ -41,11 +23,30 @@ body{background:var(--bg);color:var(--text);font-family:'Satoshi',sans-serif;fon
 nav{position:sticky;top:0;z-index:100;background:rgba(5,5,8,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:16px 0}
 .nav-inner{display:flex;align-items:center;justify-content:space-between}
 .logo{font-family:'Clash Display',sans-serif;font-size:22px;font-weight:700;background:linear-gradient(135deg,#fff 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-0.5px}
-.nav-links{display:flex;align-items:center;gap:32px;list-style:none}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-links{display:flex;align-items:center;gap:24px;list-style:none}
 .nav-links a{color:var(--text2);text-decoration:none;font-size:14px;font-weight:500;transition:color 0.2s}
 .nav-links a:hover{color:var(--text)}
-.nav-cta{background:var(--accent);color:#fff!important;padding:8px 20px;border-radius:8px;font-weight:600!important;transition:all 0.2s!important}
-.nav-cta:hover{background:var(--accent2)!important;transform:translateY(-1px)}
+.btn-nav{font-family:'Satoshi',sans-serif;font-size:13px;font-weight:600;padding:8px 18px;border-radius:8px;cursor:pointer;transition:all 0.2s;text-decoration:none;border:none}
+.btn-nav-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-nav-outline:hover{background:var(--surface2);color:var(--text)}
+.btn-nav-fill{background:var(--accent);color:#fff}
+.btn-nav-fill:hover{background:var(--accent2);transform:translateY(-1px)}
+/* User menu */
+.user-menu{position:relative}
+.user-btn{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:7px 14px;cursor:pointer;font-family:'Satoshi',sans-serif;font-size:13px;color:var(--text2);transition:all 0.2s}
+.user-btn:hover{border-color:var(--border3);color:var(--text)}
+.user-avatar{width:24px;height:24px;background:var(--accent-glow);border:1px solid rgba(124,109,250,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent2);font-weight:700}
+.user-dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:8px;min-width:180px;display:none;box-shadow:0 20px 40px rgba(0,0,0,0.4)}
+.user-menu:hover .user-dropdown{display:block}
+.user-info{padding:8px 12px 12px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.user-email{font-size:12px;color:var(--text3);word-break:break-all}
+.user-plan{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--accent2);margin-top:4px}
+.user-requests{font-size:11px;color:var(--text3);margin-top:2px}
+.dropdown-btn{width:100%;background:transparent;border:none;color:var(--text2);font-family:'Satoshi',sans-serif;font-size:13px;padding:8px 12px;border-radius:8px;cursor:pointer;text-align:left;transition:all 0.15s}
+.dropdown-btn:hover{background:var(--surface2);color:var(--text)}
+.dropdown-btn.danger:hover{background:var(--red-dim);color:var(--red)}
+/* Hero */
 .hero{padding:90px 0 60px;text-align:center}
 .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-glow2);border:1px solid rgba(124,109,250,0.2);border-radius:100px;padding:6px 16px;font-size:13px;color:var(--accent2);font-weight:500;margin-bottom:32px;animation:fadeUp 0.6s ease both}
 .hero-badge-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
@@ -60,6 +61,7 @@ h1 .line2{display:block;background:linear-gradient(135deg,var(--accent) 0%,var(-
 .hero-stat-num{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;color:var(--text);letter-spacing:-1px}
 .hero-stat-label{font-size:12px;color:var(--text3);font-weight:500;letter-spacing:0.5px;text-transform:uppercase;margin-top:2px}
 .hero-stat-div{width:1px;height:32px;background:var(--border2)}
+/* Tool */
 .tool-wrap{animation:fadeUp 0.6s ease 0.4s both;margin-bottom:100px}
 .tool-card{background:var(--surface);border:1px solid var(--border2);border-radius:24px;overflow:hidden;box-shadow:0 0 80px rgba(124,109,250,0.08),0 40px 80px rgba(0,0,0,0.4)}
 .mode-bar{display:flex;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface2);overflow-x:auto}
@@ -103,6 +105,13 @@ textarea::placeholder{color:var(--text3)}
 .btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,109,250,0.4)}
 .btn-main:active{transform:translateY(0)}
 .btn-main:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+/* Limit banner */
+.limit-banner{display:none;background:linear-gradient(135deg,rgba(124,109,250,0.1),rgba(167,139,250,0.05));border:1px solid rgba(124,109,250,0.2);border-radius:12px;padding:16px 20px;margin:0 20px 16px;text-align:center}
+.limit-banner.show{display:block}
+.limit-banner p{font-size:14px;color:var(--text2);margin-bottom:10px}
+.limit-banner a{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:'Clash Display',sans-serif;font-size:13px;font-weight:600;padding:8px 20px;border-radius:8px;text-decoration:none;transition:all 0.2s}
+.limit-banner a:hover{transform:translateY(-1px)}
+/* Sections */
 .section{padding:80px 0}
 .section-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);margin-bottom:16px}
 .section-title{font-family:'Clash Display',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-1.5px;margin-bottom:16px;line-height:1.1}
@@ -171,30 +180,49 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
   <div class="bg-orb bg-orb-2"></div>
   <div class="bg-orb bg-orb-3"></div>
 </div>
-<div class="toast" id="toast">
-  <span id="toast-icon">✓</span>
-  <span id="toast-msg">Copied!</span>
-</div>
+<div class="toast" id="toast"><span id="toast-icon">✓</span><span id="toast-msg"></span></div>
 
 <nav>
   <div class="container">
     <div class="nav-inner">
       <div class="logo">HumanizeIt</div>
-      <ul class="nav-links">
-        <li><a href="#tool">Tool</a></li>
-        <li><a href="#how">How it works</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#pricing">Pricing</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#tool" class="nav-cta">Try Free →</a></li>
-      </ul>
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a href="#tool">Tool</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <!-- Shown when logged out -->
+        <div id="auth-buttons">
+          <a href="/login.html" class="btn-nav btn-nav-outline" style="margin-right:8px">Sign In</a>
+          <a href="/login.html" class="btn-nav btn-nav-fill">Sign Up Free</a>
+        </div>
+        <!-- Shown when logged in -->
+        <div class="user-menu" id="user-menu" style="display:none">
+          <button class="user-btn">
+            <div class="user-avatar" id="user-initial">?</div>
+            <span id="user-email-short">Account</span>
+            <span>▾</span>
+          </button>
+          <div class="user-dropdown">
+            <div class="user-info">
+              <div class="user-email" id="user-email-full"></div>
+              <div class="user-plan" id="user-plan">Free Plan</div>
+              <div class="user-requests" id="user-requests">5 requests/day</div>
+            </div>
+            <button class="dropdown-btn" onclick="window.location.href='#pricing'">⬆ Upgrade to Pro</button>
+            <button class="dropdown-btn danger" onclick="logout()">Sign Out</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </nav>
 
 <section class="hero">
   <div class="container">
-    <div class="hero-badge"><span class="hero-badge-dot"></span>#1 AI Humanizer Tool — 100% Free</div>
+    <div class="hero-badge"><span class="hero-badge-dot"></span>#1 AI Humanizer Tool — Free to Start</div>
     <h1><span class="line1">AI text that sounds</span><span class="line2">actually human.</span></h1>
     <p class="hero-sub">Paste any AI-generated text and get natural, warm, undetectable human writing in seconds.</p>
     <div class="hero-stats">
@@ -224,13 +252,12 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
             <div class="score-badge" id="score-badge">✓ 97% Human</div>
           </div>
         </div>
+
         <div class="editor-panels">
           <div class="panel">
             <div class="panel-header">
               <div class="panel-label">AI Text Input</div>
-              <div class="panel-actions">
-                <button class="icon-btn" onclick="clearInput()">Clear</button>
-              </div>
+              <div class="panel-actions"><button class="icon-btn" onclick="clearInput()">Clear</button></div>
             </div>
             <textarea id="input" placeholder="Paste your AI-generated text here...&#10;&#10;Works with ChatGPT, Gemini, Claude, and any AI tool."></textarea>
           </div>
@@ -257,6 +284,12 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
             <textarea id="output" readonly></textarea>
           </div>
         </div>
+
+        <div class="limit-banner" id="limit-banner">
+          <p>🎉 You've used all your free requests today! Upgrade to Pro for unlimited humanizations.</p>
+          <a href="#pricing">Upgrade to Pro — $9/month →</a>
+        </div>
+
         <div class="action-bar">
           <div class="status" id="status">
             <div class="spinner" id="spinner"></div>
@@ -309,12 +342,12 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
     <div class="section-title">Everything you need</div>
     <p class="section-sub">Built for students, writers, marketers, and professionals.</p>
     <div class="features-grid">
-      <div class="feature-card"><div class="feature-icon-wrap">🎯</div><div class="feature-content"><div class="feature-title">Meaning preserved</div><p class="feature-desc">Your original ideas and key points stay 100% intact. Only the style and tone are transformed.</p></div></div>
-      <div class="feature-card"><div class="feature-icon-wrap">⚡</div><div class="feature-content"><div class="feature-title">Lightning fast</div><p class="feature-desc">Get your humanized text in 3–5 seconds. No waiting, no queues — instant results every time.</p></div></div>
-      <div class="feature-card"><div class="feature-icon-wrap">🌍</div><div class="feature-content"><div class="feature-title">50+ languages</div><p class="feature-desc">Works in English, Arabic, French, Spanish, German, and 50+ other languages.</p></div></div>
-      <div class="feature-card"><div class="feature-icon-wrap">🔒</div><div class="feature-content"><div class="feature-title">Private & secure</div><p class="feature-desc">Your text is never stored or saved. Complete privacy guaranteed.</p></div></div>
-      <div class="feature-card"><div class="feature-icon-wrap">🎓</div><div class="feature-content"><div class="feature-title">Academic mode</div><p class="feature-desc">Specifically designed for essays, thesis work, and research papers.</p></div></div>
-      <div class="feature-card"><div class="feature-icon-wrap">📱</div><div class="feature-content"><div class="feature-title">Works everywhere</div><p class="feature-desc">Fully responsive on mobile, tablet, and desktop. Use from any device, anywhere.</p></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">🎯</div><div><div class="feature-title">Meaning preserved</div><p class="feature-desc">Your original ideas stay 100% intact. Only the style and tone are transformed.</p></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">⚡</div><div><div class="feature-title">Lightning fast</div><p class="feature-desc">Get humanized text in 3–5 seconds. No waiting, no queues.</p></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">🌍</div><div><div class="feature-title">50+ languages</div><p class="feature-desc">Works in English, Arabic, French, Spanish, German, and 50+ more.</p></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">🔒</div><div><div class="feature-title">Private & secure</div><p class="feature-desc">Your text is never stored or saved. Complete privacy guaranteed.</p></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">🎓</div><div><div class="feature-title">Academic mode</div><p class="feature-desc">Designed for essays, thesis work, and research papers.</p></div></div>
+      <div class="feature-card"><div class="feature-icon-wrap">📱</div><div><div class="feature-title">Works everywhere</div><p class="feature-desc">Fully responsive on mobile, tablet, and desktop.</p></div></div>
     </div>
   </div>
 </section>
@@ -323,14 +356,14 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
   <div class="container">
     <div class="section-tag">Pricing</div>
     <div class="section-title">Simple, honest pricing</div>
-    <p class="section-sub">Start free. Upgrade when you need more. No hidden fees.</p>
+    <p class="section-sub">Start free. Upgrade when you need more.</p>
     <div class="pricing-grid">
       <div class="price-card">
         <div class="price-plan">Free</div>
         <div class="price-amount">$0</div>
         <div class="price-period">forever free</div>
         <ul class="price-features">
-          <li>500 words per request</li>
+          <li>300 words per request</li>
           <li>5 requests per day</li>
           <li>Standard mode only</li>
           <li class="no">All writing modes</li>
@@ -352,7 +385,7 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
           <li>Priority processing</li>
           <li>Download as .docx</li>
         </ul>
-        <button class="btn-price btn-price-fill" onclick="showToast('Coming soon! Pro launching very soon.','🚀')">Get Pro →</button>
+        <button class="btn-price btn-price-fill" onclick="showToast('Pro launching soon! We\'ll notify you.','🚀')">Get Pro →</button>
       </div>
       <div class="price-card">
         <div class="price-plan">Team</div>
@@ -377,11 +410,11 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
     <div class="section-tag">FAQ</div>
     <div class="section-title">Common questions</div>
     <div class="faq-list">
-      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Is HumanizeIt really free?<span class="faq-icon">+</span></button><div class="faq-a">Yes! The free plan is completely free with no credit card required. You get 5 requests per day with up to 500 words each.</div></div>
-      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Will my text pass AI detectors?<span class="faq-icon">+</span></button><div class="faq-a">HumanizeIt rewrites text to sound genuinely natural and human. Most users report passing common AI detectors. No tool can guarantee 100% with every detector.</div></div>
-      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Is my text stored or saved?<span class="faq-icon">+</span></button><div class="faq-a">Never. Your text is processed and immediately discarded. We do not store, log, or use your content in any way.</div></div>
-      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">What languages does it support?<span class="faq-icon">+</span></button><div class="faq-a">HumanizeIt works with 50+ languages including English, Arabic, French, Spanish, German, Chinese, Japanese, Russian, and many more.</div></div>
-      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">What AI tools does it work with?<span class="faq-icon">+</span></button><div class="faq-a">Any AI tool — ChatGPT, Gemini, Claude, Copilot, Jasper, or any other. If text was written by AI, HumanizeIt can make it sound human.</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Is HumanizeIt really free?<span class="faq-icon">+</span></button><div class="faq-a">Yes! Free plan gives 5 requests per day with no credit card needed. Upgrade to Pro for unlimited use.</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Will my text pass AI detectors?<span class="faq-icon">+</span></button><div class="faq-a">HumanizeIt rewrites text to sound genuinely natural. Most users report passing common AI detectors.</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Is my text stored or saved?<span class="faq-icon">+</span></button><div class="faq-a">Never. Your text is processed and immediately discarded. We do not store or log your content.</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">What languages does it support?<span class="faq-icon">+</span></button><div class="faq-a">50+ languages including English, Arabic, French, Spanish, German, Chinese, Japanese, Russian and more.</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">What AI tools does it work with?<span class="faq-icon">+</span></button><div class="faq-a">Any AI tool — ChatGPT, Gemini, Claude, Copilot, Jasper, or any other. Paste the text and we humanize it.</div></div>
     </div>
   </div>
 </section>
@@ -403,7 +436,14 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
 </footer>
 
 <script>
+const SUPABASE_URL = 'https://fiofgbtouimvxrlhyous.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi';
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let currentMode = 'standard';
+let currentSession = null;
+
 const inputEl = document.getElementById('input');
 const outputEl = document.getElementById('output');
 const statusEl = document.getElementById('status');
@@ -415,10 +455,43 @@ const shimmer = document.getElementById('shimmer');
 const wordPill = document.getElementById('word-pill');
 const scoreBadge = document.getElementById('score-badge');
 
+// Auth state
+sb.auth.getSession().then(({ data }) => {
+  currentSession = data.session;
+  updateAuthUI(data.session);
+});
+
+sb.auth.onAuthStateChange((_event, session) => {
+  currentSession = session;
+  updateAuthUI(session);
+});
+
+function updateAuthUI(session) {
+  const authButtons = document.getElementById('auth-buttons');
+  const userMenu = document.getElementById('user-menu');
+  if (session?.user) {
+    authButtons.style.display = 'none';
+    userMenu.style.display = 'block';
+    const email = session.user.email;
+    document.getElementById('user-initial').textContent = email[0].toUpperCase();
+    document.getElementById('user-email-short').textContent = email.split('@')[0];
+    document.getElementById('user-email-full').textContent = email;
+  } else {
+    authButtons.style.display = 'flex';
+    userMenu.style.display = 'none';
+  }
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  showToast('Signed out!', '👋');
+}
+
 inputEl.addEventListener('input', () => {
   const words = inputEl.value.trim().split(/\s+/).filter(Boolean).length;
-  wordPill.textContent = words + ' / 500 words';
-  wordPill.style.color = words > 500 ? 'var(--red)' : '';
+  const limit = currentSession ? 500 : 300;
+  wordPill.textContent = words + ' / ' + limit + ' words';
+  wordPill.style.color = words > limit ? 'var(--red)' : '';
 });
 
 function setMode(mode, b) {
@@ -429,27 +502,31 @@ function setMode(mode, b) {
 
 function setStatus(msg, type='default', loading=false) {
   statusText.textContent = msg;
-  statusEl.className = 'status' + (type==='error'?' error':type==='success'?' success':'');
-  spinner.className = 'spinner' + (loading?' active':'');
+  statusEl.className = 'status'+(type==='error'?' error':type==='success'?' success':'');
+  spinner.className = 'spinner'+(loading?' active':'');
 }
 
 async function humanize() {
   const text = inputEl.value.trim();
   if (!text) { setStatus('Please paste some text first.','error'); return; }
-  const words = text.split(/\s+/).filter(Boolean).length;
-  if (words > 500) { setStatus('Please keep text under 500 words.','error'); return; }
 
   btn.disabled = true;
   outputEl.value = '';
   outputEmpty.classList.add('hidden');
   shimmer.classList.add('active');
   scoreBadge.classList.remove('show');
+  document.getElementById('limit-banner').classList.remove('show');
   setStatus('Humanizing your text...','default',true);
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (currentSession?.access_token) {
+    headers['Authorization'] = 'Bearer ' + currentSession.access_token;
+  }
 
   try {
     const res = await fetch('/api/humanize', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ text, mode: currentMode })
     });
 
@@ -462,9 +539,13 @@ async function humanize() {
       setStatus('Done! ' + outWords + ' words humanized successfully.', 'success');
       scoreBadge.textContent = '✓ 97% Human';
       scoreBadge.className = 'score-badge show great';
+    } else if (data.limitReached) {
+      outputEmpty.classList.remove('hidden');
+      document.getElementById('limit-banner').classList.add('show');
+      setStatus('Daily limit reached!', 'error');
     } else {
       outputEmpty.classList.remove('hidden');
-      setStatus(data.error || 'Something went wrong. Try again.', 'error');
+      setStatus(data.error || 'Something went wrong.', 'error');
     }
   } catch(e) {
     shimmer.classList.remove('active');
@@ -475,20 +556,18 @@ async function humanize() {
 }
 
 function clearInput() { inputEl.value = ''; wordPill.textContent = '0 / 500 words'; }
-
 function clearAll() {
   inputEl.value = ''; outputEl.value = '';
   wordPill.textContent = '0 / 500 words';
   outputEmpty.classList.remove('hidden');
   scoreBadge.classList.remove('show');
+  document.getElementById('limit-banner').classList.remove('show');
   setStatus('Ready — paste text and click Humanize');
 }
-
 function copyOutput() {
   if (!outputEl.value) { showToast('Nothing to copy yet!','⚠️'); return; }
   navigator.clipboard.writeText(outputEl.value).then(() => showToast('Copied!','✓'));
 }
-
 function downloadOutput() {
   if (!outputEl.value) { showToast('Nothing to download yet!','⚠️'); return; }
   const blob = new Blob([outputEl.value], {type:'text/plain'});
@@ -498,14 +577,12 @@ function downloadOutput() {
   a.click();
   showToast('Downloaded!','✓');
 }
-
 function toggleFaq(btn) {
   const item = btn.closest('.faq-item');
   const isOpen = item.classList.contains('open');
   document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
   if (!isOpen) item.classList.add('open');
 }
-
 function showToast(msg, icon='✓') {
   document.getElementById('toast-msg').textContent = msg;
   document.getElementById('toast-icon').textContent = icon;
