@@ -1,13 +1,7 @@
 {
   "version": 2,
   "routes": [
-    {
-      "src": "/api/humanize",
-      "dest": "/api/humanize.js"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
-    }
+    { "src": "/api/humanize", "dest": "/api/humanize.js" },
+    { "src": "/(.*)", "dest": "/public/$1" }
   ]
 }
