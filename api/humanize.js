@@ -1,0 +1,29 @@
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  const { text, mode } = req.body;
+  if (!text) return res.status(400).json({ error: 'No text provided' });
+  const modePrompts = {
+    standard: "Rewrite naturally and human.",
+    academic: "Rewrite in scholarly human tone.",
+    casual: "Rewrite casually and friendly.",
+    formal: "Rewrite formally and professional.",
+    creative: "Rewrite creatively and vividly."
+  };
+  const system = `You are an expert human writer. Rewrite AI text to sound completely natural. Keep all meaning. Remove robotic phrases. Use contractions. Output ONLY the rewritten text. ${modePrompts[mode]||modePrompts.standard}`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 1024, system, messages: [{ role: 'user', content: `Rewrite:\n\n${text}` }] })
+    });
+    const data = await r.json();
+    if (data.content?.[0]?.text) return res.status(200).json({ result: data.content[0].text });
+    return res.status(500).json({ error: 'AI error' });
+  } catch(e) {
+    return res.status(500).json({ error: 'Server error' });
+  }
+}
