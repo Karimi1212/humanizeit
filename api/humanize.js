@@ -1,3 +1,23 @@
+import { createClient } from '@supabase/supabase-js';
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SECRET_KEY
+);
+
+if (!global.rateLimit) global.rateLimit = {};
+
+function checkRate(ip) {
+  const now = Date.now();
+  if (!global.rateLimit[ip] || now - global.rateLimit[ip].start > 60000) {
+    global.rateLimit[ip] = { count: 1, start: now };
+    return true;
+  }
+  if (global.rateLimit[ip].count >= 10) return false;
+  global.rateLimit[ip].count++;
+  return true;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -5,24 +25,48 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const ip = req.headers['x-forwarded-for'] || 'unknown';
-  const now = Date.now();
-  if (!global.rateLimit) global.rateLimit = {};
-  if (!global.rateLimit[ip]) global.rateLimit[ip] = { count: 0, start: now };
-  if (now - global.rateLimit[ip].start > 60000) global.rateLimit[ip] = { count: 0, start: now };
-  global.rateLimit[ip].count++;
-  if (global.rateLimit[ip].count > 10) return res.status(429).json({ error: 'Too many requests. Wait 1 minute.' });
+  const ip = req.headers['x-forwarded-for']?.split(',')[0] || 'unknown';
+  if (!checkRate(ip)) return res.status(429).json({ error: 'Too many requests. Wait 1 minute.', rateLimited: true });
 
   const { text, mode } = req.body;
   if (!text) return res.status(400).json({ error: 'No text provided' });
+  const clean = text.replace(/<[^>]*>/g, '').trim();
+  if (!clean) return res.status(400).json({ error: 'Invalid text' });
+  const words = clean.split(/\s+/).filter(Boolean).length;
 
-  const system = `You are an expert human writer. Rewrite AI-generated text to sound completely natural and human. Keep ALL meaning. Use contractions. Remove robotic phrases. Output ONLY the rewritten text.`;
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  let isPro = false;
+  let userId = null;
+
+  if (token) {
+    try {
+      const { data: { user } } = await supabase.auth.getUser(token);
+      if (user) {
+        userId = user.id;
+        const { data: profile } = await supabase.from('profiles').select('*').eq('id', userId).single();
+        if (profile) {
+          isPro = profile.plan === 'pro';
+          const today = new Date().toISOString().split('T')[0];
+          const isNewDay = profile.last_request_date !== today;
+          const todayCount = isNewDay ? 0 : profile.requests_today;
+          if (!isPro && todayCount >= 5) return res.status(429).json({ error: 'Daily limit reached! Upgrade to Pro.', limitReached: true });
+          if (!isPro && words > 500) return res.status(400).json({ error: 'Free plan: max 500 words.' });
+          await supabase.from('profiles').update({ requests_today: todayCount + 1, last_request_date: today }).eq('id', userId);
+        }
+      }
+    } catch(e) { console.error('Auth error:', e); }
+  } else {
+    if (words > 300) return res.status(400).json({ error: 'Sign up free for up to 500 words!' });
+  }
+
+  const modes = { standard: "Rewrite naturally.", academic: "Rewrite scholarly.", casual: "Rewrite casually.", formal: "Rewrite formally.", creative: "Rewrite creatively." };
+  const system = `You are an expert human writer. Rewrite AI text to sound completely natural. Keep ALL meaning. Use contractions. Remove robotic phrases. Output ONLY the rewritten text. ${modes[mode] || modes.standard}`;
 
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 1024, system, messages: [{ role: 'user', content: `Rewrite:\n\n${text}` }] })
+      body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 1024, system, messages: [{ role: 'user', content: `Rewrite:\n\n${clean}` }] })
     });
     const data = await r.json();
     if (data.content?.[0]?.text) return res.status(200).json({ result: data.content[0].text });
