@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HumanizeIt — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#050508;--surface:#0d0d12;--surface2:#13131a;--surface3:#1a1a24;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--text:#eeeef0;--text2:rgba(238,238,240,0.6);--text3:rgba(238,238,240,0.35);--accent:#7c6dfa;--accent2:#a78bfa;--green:#4ade80;--green-dim:rgba(74,222,128,0.1);--red:#f87171;--red-dim:rgba(248,113,113,0.1);--gold:#fbbf24;--gold-dim:rgba(251,191,36,0.1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Satoshi',sans-serif;font-size:15px;min-height:100vh}
+/* Login screen */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:40px;width:100%;max-width:400px}
+.login-logo{font-family:'Clash Display',sans-serif;font-size:20px;font-weight:700;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.login-sub{font-size:13px;color:var(--text3);margin-bottom:28px}
+.field{margin-bottom:16px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+input{width:100%;padding:12px 16px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:'Satoshi',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s}
+input:focus{border-color:rgba(124,109,250,0.4)}
+input::placeholder{color:var(--text3)}
+.btn-login{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:#fff;font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn-login:hover{opacity:0.9}
+.login-err{font-size:13px;color:var(--red);margin-top:12px;text-align:center}
+/* Dashboard */
+.dashboard{display:none}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-badge{font-size:11px;font-weight:700;letter-spacing:0.5px;background:rgba(124,109,250,0.15);color:var(--accent2);border:1px solid rgba(124,109,250,0.2);padding:3px 10px;border-radius:100px;margin-left:8px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-email{font-size:13px;color:var(--text3)}
+.btn-logout{background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:'Satoshi',sans-serif;font-size:13px;padding:7px 16px;cursor:pointer;transition:all 0.15s}
+.btn-logout:hover{background:var(--red-dim);color:var(--red);border-color:rgba(248,113,113,0.3)}
+.main{padding:32px 24px;max-width:1200px;margin:0 auto}
+.page-title{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;letter-spacing:-1px;margin-bottom:4px}
+.page-sub{font-size:14px;color:var(--text3);margin-bottom:32px}
+/* Stats grid */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.stat-label{font-size:12px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.stat-value{font-family:'Clash Display',sans-serif;font-size:36px;font-weight:700;letter-spacing:-1px;color:var(--text)}
+.stat-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.stat-card.green .stat-value{color:var(--green)}
+.stat-card.purple .stat-value{color:var(--accent2)}
+.stat-card.gold .stat-value{color:var(--gold)}
+/* Users table */
+.section-title{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:600;letter-spacing:-0.5px;margin-bottom:16px}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:32px}
+.table-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:16px;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.th{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3)}
+.table-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:16px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background 0.15s;align-items:center}
+.table-row:last-child{border-bottom:none}
+.table-row:hover{background:var(--surface2)}
+.td{font-size:14px;color:var(--text2)}
+.td.email{color:var(--text);font-weight:500}
+.plan-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:0.5px}
+.plan-free{background:var(--surface3);color:var(--text3);border:1px solid var(--border2)}
+.plan-pro{background:rgba(124,109,250,0.15);color:var(--accent2);border:1px solid rgba(124,109,250,0.3)}
+.loading{text-align:center;padding:40px;color:var(--text3);font-size:14px}
+.empty{text-align:center;padding:40px;color:var(--text3);font-size:14px}
+.refresh-btn{background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:'Satoshi',sans-serif;font-size:13px;padding:7px 16px;cursor:pointer;transition:all 0.15s;margin-bottom:16px}
+.refresh-btn:hover{background:var(--surface2);color:var(--text)}
+@media(max-width:768px){.stats{grid-template-columns:repeat(2,1fr)}.table-header,.table-row{grid-template-columns:2fr 1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">HumanizeIt</div>
+    <p class="login-sub">Admin Dashboard — Restricted Access</p>
+    <div class="field">
+      <label>Admin Email</label>
+      <input type="email" id="admin-email" placeholder="your@email.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="admin-pass" placeholder="••••••••">
+    </div>
+    <button class="btn-login" onclick="adminLogin()">Access Dashboard →</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <nav>
+    <div style="display:flex;align-items:center">
+      <div class="nav-logo">HumanizeIt</div>
+      <span class="nav-badge">ADMIN</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-email" id="admin-email-display"></span>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="page-title">Admin Dashboard</div>
+    <p class="page-sub" id="last-updated">Loading...</p>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-sub">registered accounts</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Pro Users</div>
+        <div class="stat-value" id="stat-pro">—</div>
+        <div class="stat-sub">paying customers</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-label">Monthly Revenue</div>
+        <div class="stat-value" id="stat-revenue">—</div>
+        <div class="stat-sub">estimated</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Free Users</div>
+        <div class="stat-value" id="stat-free">—</div>
+        <div class="stat-sub">on free plan</div>
+      </div>
+    </div>
+
+    <!-- Users table -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="section-title">All Users</div>
+      <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="th">Email</div>
+        <div class="th">Plan</div>
+        <div class="th">Requests Today</div>
+        <div class="th">Last Active</div>
+        <div class="th">Joined</div>
+      </div>
+      <div id="users-list">
+        <div class="loading">Loading users...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://fiofgbtouimvxrlhyous.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi';
+const ADMIN_EMAIL = 'hayatullahkarimi1212@gmail.com'; // Only this email can access
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function adminLogin() {
+  const email = document.getElementById('admin-email').value.trim();
+  const pass = document.getElementById('admin-pass').value;
+  const err = document.getElementById('login-err');
+
+  if (email !== ADMIN_EMAIL) {
+    err.textContent = '⛔ Access denied. Admins only.';
+    return;
+  }
+
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error) { err.textContent = error.message; return; }
+
+  showDashboard(email);
+}
+
+function showDashboard(email) {
+  document.getElementById('login-wrap').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('admin-email-display').textContent = email;
+  loadData();
+}
+
+async function loadData() {
+  document.getElementById('last-updated').textContent = 'Updated: ' + new Date().toLocaleString();
+
+  const { data: profiles, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+
+  if (error || !profiles) {
+    document.getElementById('users-list').innerHTML = '<div class="empty">Error loading users. Check Supabase RLS policies.</div>';
+    return;
+  }
+
+  // Stats
+  const total = profiles.length;
+  const pro = profiles.filter(p => p.plan === 'pro').length;
+  const free = total - pro;
+  const revenue = pro * 9;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-pro').textContent = pro;
+  document.getElementById('stat-free').textContent = free;
+  document.getElementById('stat-revenue').textContent = '$' + revenue;
+
+  // Users list
+  if (profiles.length === 0) {
+    document.getElementById('users-list').innerHTML = '<div class="empty">No users yet. Share your website to get started!</div>';
+    return;
+  }
+
+  const rows = profiles.map(p => {
+    const joined = new Date(p.created_at).toLocaleDateString();
+    const lastActive = p.last_request_date || 'Never';
+    const planBadge = p.plan === 'pro'
+      ? '<span class="plan-badge plan-pro">PRO</span>'
+      : '<span class="plan-badge plan-free">FREE</span>';
+
+    return `
+      <div class="table-row">
+        <div class="td email">${p.email || 'Unknown'}</div>
+        <div class="td">${planBadge}</div>
+        <div class="td">${p.requests_today || 0}</div>
+        <div class="td">${lastActive}</div>
+        <div class="td">${joined}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('users-list').innerHTML = rows;
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  document.getElementById('login-wrap').style.display = 'flex';
+  document.getElementById('dashboard').style.display = 'none';
+}
+
+// Check if already logged in
+sb.auth.getSession().then(({ data }) => {
+  if (data.session?.user?.email === ADMIN_EMAIL) {
+    showDashboard(data.session.user.email);
+  }
+});
+</script>
+</body>
+</html>
