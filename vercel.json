@@ -2,6 +2,8 @@
   "version": 2,
   "routes": [
     { "src": "/api/humanize", "dest": "/api/humanize.js" },
+    { "src": "/api/verify-captcha", "dest": "/api/verify-captcha.js" },
+    { "src": "/api/gumroad-webhook", "dest": "/api/gumroad-webhook.js" },
     { "src": "/(.*)", "dest": "/public/$1" }
   ],
   "headers": [
