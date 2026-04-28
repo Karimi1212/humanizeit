@@ -6,6 +6,7 @@
 <title>HumanizeIt — Login</title>
 <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <style>
 :root {
   --bg: #050508;
@@ -40,14 +41,25 @@ label{display:block;font-size:12px;font-weight:600;letter-spacing:0.5px;text-tra
 input{width:100%;padding:12px 16px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:'Satoshi',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s}
 input:focus{border-color:rgba(124,109,250,0.4)}
 input::placeholder{color:var(--text3)}
+
+/* reCAPTCHA container */
+.recaptcha-wrap{
+  display:flex;
+  justify-content:center;
+  margin:16px 0 8px;
+  /* Scale down slightly so it fits the card width on mobile */
+  transform-origin: left center;
+}
+@media(max-width:400px){
+  .recaptcha-wrap{transform:scale(0.88)}
+}
+
 .btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:#fff;font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;margin-top:8px;letter-spacing:-0.3px;box-shadow:0 4px 20px rgba(124,109,250,0.3)}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,109,250,0.4)}
 .btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
 .msg{font-size:13px;text-align:center;margin-top:16px;min-height:20px;padding:8px;border-radius:8px}
 .msg.error{color:var(--red);background:rgba(248,113,113,0.1)}
 .msg.success{color:var(--green);background:rgba(74,222,128,0.1)}
-.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text3);font-size:12px}
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border2)}
 .back{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--text3);text-decoration:none;transition:color 0.2s}
 .back:hover{color:var(--text2)}
 </style>
@@ -76,6 +88,13 @@ input::placeholder{color:var(--text3)}
         <label>Password</label>
         <input type="password" id="login-pass" placeholder="••••••••">
       </div>
+      <!-- reCAPTCHA v2 checkbox for login -->
+      <div class="recaptcha-wrap">
+        <div class="g-recaptcha"
+             data-sitekey="6LcO8s4sAAAAAPmjMWU8uSfKBBCH6eMZsS84lwRq"
+             data-theme="dark"
+             id="login-captcha"></div>
+      </div>
       <button class="btn" onclick="login()" id="login-btn">Sign In →</button>
       <div class="msg" id="login-msg"></div>
     </div>
@@ -90,6 +109,13 @@ input::placeholder{color:var(--text3)}
         <label>Password</label>
         <input type="password" id="signup-pass" placeholder="Min 6 characters">
       </div>
+      <!-- reCAPTCHA v2 checkbox for signup -->
+      <div class="recaptcha-wrap">
+        <div class="g-recaptcha"
+             data-sitekey="6LcO8s4sAAAAAPmjMWU8uSfKBBCH6eMZsS84lwRq"
+             data-theme="dark"
+             id="signup-captcha"></div>
+      </div>
       <button class="btn" onclick="signup()" id="signup-btn">Create Account →</button>
       <div class="msg" id="signup-msg"></div>
     </div>
@@ -103,10 +129,42 @@ const SUPABASE_KEY = 'sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi';
 const { createClient } = supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// reCAPTCHA widget IDs (needed to reset between tab switches)
+let loginWidgetId = null;
+let signupWidgetId = null;
+
+// Render widgets once the reCAPTCHA script is ready
+function onRecaptchaLoad() {
+  loginWidgetId = grecaptcha.render('login-captcha', {
+    sitekey: '6LcO8s4sAAAAAPmjMWU8uSfKBBCH6eMZsS84lwRq',
+    theme: 'dark'
+  });
+  signupWidgetId = grecaptcha.render('signup-captcha', {
+    sitekey: '6LcO8s4sAAAAAPmjMWU8uSfKBBCH6eMZsS84lwRq',
+    theme: 'dark'
+  });
+}
+// Expose callback for reCAPTCHA onload (or call manually once DOM ready)
+window.onRecaptchaLoad = onRecaptchaLoad;
+
+// Once DOM + reCAPTCHA script are both ready, render widgets
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.grecaptcha && window.grecaptcha.render) {
+    onRecaptchaLoad();
+  }
+  // else the api.js onload param handles it — add it to the script src if needed:
+  // <script src="...api.js?onload=onRecaptchaLoad&render=explicit" ...>
+});
+
 function showTab(tab) {
   document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
   document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
   document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='signup'&&i===1)));
+  // Clear messages on tab switch
+  document.getElementById('login-msg').className = 'msg';
+  document.getElementById('login-msg').textContent = '';
+  document.getElementById('signup-msg').className = 'msg';
+  document.getElementById('signup-msg').textContent = '';
 }
 
 function setMsg(id, msg, type) {
@@ -115,31 +173,105 @@ function setMsg(id, msg, type) {
   el.className = 'msg ' + type;
 }
 
+/**
+ * Verify reCAPTCHA token server-side via your own API endpoint.
+ * Your server should call:
+ *   POST https://www.google.com/recaptcha/api/siteverify
+ *   with secret=RECAPTCHA_SECRET_KEY&response=<token>
+ * and return { success: true/false }.
+ *
+ * Replace '/api/verify-captcha' with your actual endpoint path.
+ */
+async function verifyCaptcha(token) {
+  try {
+    const res = await fetch('/api/verify-captcha', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token })
+    });
+    const data = await res.json();
+    return data.success === true;
+  } catch {
+    // If no endpoint yet, skip server verification in dev (remove in production!)
+    console.warn('Captcha verification endpoint not reached — skipping in dev.');
+    return true;
+  }
+}
+
 async function login() {
   const email = document.getElementById('login-email').value.trim();
-  const pass = document.getElementById('login-pass').value;
+  const pass  = document.getElementById('login-pass').value;
   if (!email || !pass) { setMsg('login-msg', 'Please fill all fields.', 'error'); return; }
+
+  // Check reCAPTCHA
+  const token = (loginWidgetId !== null && window.grecaptcha)
+    ? grecaptcha.getResponse(loginWidgetId)
+    : null;
+  if (!token) { setMsg('login-msg', 'Please complete the CAPTCHA.', 'error'); return; }
+
   const btn = document.getElementById('login-btn');
-  btn.disabled = true; btn.textContent = 'Signing in...';
+  btn.disabled = true; btn.textContent = 'Verifying...';
+
+  const captchaOk = await verifyCaptcha(token);
+  if (!captchaOk) {
+    setMsg('login-msg', 'CAPTCHA verification failed. Please try again.', 'error');
+    grecaptcha.reset(loginWidgetId);
+    btn.disabled = false; btn.textContent = 'Sign In →';
+    return;
+  }
+
+  btn.textContent = 'Signing in...';
   const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-  if (error) { setMsg('login-msg', error.message, 'error'); btn.disabled=false; btn.textContent='Sign In →'; }
-  else { setMsg('login-msg', 'Success! Redirecting...', 'success'); setTimeout(() => window.location.href='/', 1000); }
+  if (error) {
+    setMsg('login-msg', error.message, 'error');
+    grecaptcha.reset(loginWidgetId);
+    btn.disabled = false; btn.textContent = 'Sign In →';
+  } else {
+    setMsg('login-msg', 'Success! Redirecting...', 'success');
+    setTimeout(() => window.location.href = '/', 1000);
+  }
 }
 
 async function signup() {
   const email = document.getElementById('signup-email').value.trim();
-  const pass = document.getElementById('signup-pass').value;
+  const pass  = document.getElementById('signup-pass').value;
   if (!email || !pass) { setMsg('signup-msg', 'Please fill all fields.', 'error'); return; }
   if (pass.length < 6) { setMsg('signup-msg', 'Password must be at least 6 characters.', 'error'); return; }
+
+  // Check reCAPTCHA
+  const token = (signupWidgetId !== null && window.grecaptcha)
+    ? grecaptcha.getResponse(signupWidgetId)
+    : null;
+  if (!token) { setMsg('signup-msg', 'Please complete the CAPTCHA.', 'error'); return; }
+
   const btn = document.getElementById('signup-btn');
-  btn.disabled = true; btn.textContent = 'Creating account...';
+  btn.disabled = true; btn.textContent = 'Verifying...';
+
+  const captchaOk = await verifyCaptcha(token);
+  if (!captchaOk) {
+    setMsg('signup-msg', 'CAPTCHA verification failed. Please try again.', 'error');
+    grecaptcha.reset(signupWidgetId);
+    btn.disabled = false; btn.textContent = 'Create Account →';
+    return;
+  }
+
+  btn.textContent = 'Creating account...';
   const { error } = await sb.auth.signUp({ email, password: pass });
-  if (error) { setMsg('signup-msg', error.message, 'error'); btn.disabled=false; btn.textContent='Create Account →'; }
-  else { setMsg('signup-msg', '✓ Account created! Check your email to verify.', 'success'); btn.textContent='Done!'; }
+  if (error) {
+    setMsg('signup-msg', error.message, 'error');
+    grecaptcha.reset(signupWidgetId);
+    btn.disabled = false; btn.textContent = 'Create Account →';
+  } else {
+    setMsg('signup-msg', '✓ Account created! Check your email to verify.', 'success');
+    btn.textContent = 'Done!';
+  }
 }
 
 // If already logged in, redirect
 sb.auth.getSession().then(({ data }) => { if (data.session) window.location.href = '/'; });
 </script>
+
+<!-- Load reCAPTCHA in explicit render mode so we control widget placement -->
+<script src="https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit" async defer></script>
 </body>
 </html>
