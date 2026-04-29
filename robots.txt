@@ -1,0 +1,17 @@
+User-agent: *
+
+# Block API routes — these should never be indexed
+Disallow: /api/
+
+# Block private/test pages
+Disallow: /karimi123.html
+
+# Allow all public pages
+Allow: /
+Allow: /login.html
+Allow: /privacy.html
+Allow: /refund.html
+Allow: /terms.html
+
+# Sitemap location
+Sitemap: https://humanizeit.online/sitemap.xml
