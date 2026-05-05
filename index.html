@@ -429,6 +429,7 @@ textarea {
 }
 textarea::placeholder { color: var(--text-muted); }
 textarea[readonly] { color: var(--text-2); }
+textarea#output.hidden { display: none; }
 
 .panel-divider { background: var(--border); width: 1px; }
 
@@ -989,7 +990,7 @@ footer {
   display: none;
   box-shadow: 0 12px 40px rgba(26,46,32,0.12);
 }
-.user-menu:hover .user-dropdown { display: block; }
+.user-menu:hover .user-dropdown, .user-menu.open .user-dropdown { display: block; }
 .user-info { padding: 10px 12px 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
 .user-email-text { font-size: 12px; color: var(--text-2); word-break: break-all; font-family: 'DM Mono', monospace; }
 .user-plan-text { font-size: 10px; font-weight: 600; color: var(--green); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; font-family: 'DM Mono', monospace; }
@@ -1184,6 +1185,13 @@ footer {
 <section class="tool-section" id="tool">
   <div class="container">
     <div class="tool-wrap">
+      <!-- Usage bar -->
+      <div class="usage-bar-wrap" id="usage-bar-wrap">
+        <div class="usage-dots" id="usage-dots"></div>
+        <div class="usage-label"><strong id="usage-used">0</strong>&nbsp;/ <span id="usage-max">5</span> uses today</div>
+        <div class="usage-reset" id="usage-reset">Resets at midnight</div>
+      </div>
+
       <!-- Mode bar -->
       <div class="mode-bar">
         <button class="mode-btn active" onclick="setMode('standard',this)">✦ Standard</button>
@@ -1471,6 +1479,28 @@ footer {
   </div>
 </footer>
 
+<!-- ═══ LIMIT GATE MODAL ═══ -->
+<div class="gate-overlay" id="gate-overlay" onclick="if(event.target===this)closeGate()">
+  <div class="gate-modal">
+    <div class="gate-top-bar"></div>
+    <div class="gate-body">
+      <div class="gate-icon-wrap">⚡</div>
+      <div class="gate-title">You've hit your daily limit</div>
+      <div class="gate-sub">You've used all 5 free requests for today. Upgrade to Pro for unlimited humanizing — or sign up free to track your usage.</div>
+      <div class="gate-usage"><span class="gate-usage-dot"></span> 5 / 5 requests used today</div>
+      <a href="https://karimihayat.gumroad.com/l/fmnoxe" target="_blank" class="gate-btn-pro">✦ Get Pro — $9/mo · Unlimited</a>
+      <a href="/login.html" class="gate-btn-signup">Create free account →</a>
+      <div class="gate-divider">or</div>
+      <div class="gate-perks">
+        <div class="gate-perk"><span class="gate-perk-dot">✓</span> Unlimited requests</div>
+        <div class="gate-perk"><span class="gate-perk-dot">✓</span> Up to 2,000 words</div>
+        <div class="gate-perk"><span class="gate-perk-dot">✓</span> Priority processing</div>
+      </div>
+      <div class="gate-resets">Free limit resets at midnight · No credit card needed for free account</div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ─── Supabase Auth ─── */
@@ -1480,8 +1510,8 @@ let currentSession = null;
   try {
     const { createClient } = supabase;
     const sb = createClient(
-      'https://YOUR_SUPABASE_URL.supabase.co',
-      'YOUR_ANON_KEY'
+      'https://fiofgbtouimvxrlhyous.supabase.co',
+      'sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi'
     );
     const { data: { session } } = await sb.auth.getSession();
     currentSession = session;
@@ -1499,7 +1529,7 @@ let currentSession = null;
 async function logout() {
   try {
     const { createClient } = supabase;
-    const sb = createClient('https://YOUR_SUPABASE_URL.supabase.co','YOUR_ANON_KEY');
+    const sb = createClient('https://fiofgbtouimvxrlhyous.supabase.co','sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi');
     await sb.auth.signOut();
     location.reload();
   } catch(e) {}
