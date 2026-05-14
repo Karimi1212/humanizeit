@@ -2,9 +2,9 @@
   "version": 2,
   "routes": [
     {
-      "src": "^/.*",
+      "src": "^/(.*)",
       "has": [{"type": "host", "value": "www.humanizeit.online"}],
-      "headers": { "Location": "https://humanizeit.online$1" },
+      "dest": "https://humanizeit.online/$1",
       "status": 301
     },
     { "src": "/api/humanize", "dest": "/api/humanize.js" },
