@@ -2,6 +2,38 @@
   "version": 2,
   "routes": [
     { "src": "/api/humanize", "dest": "/api/humanize.js" },
+    { "src": "/", "dest": "/public/index.html" },
+    { "src": "/index.html", "dest": "/public/index.html", "status": 301, "headers": { "Location": "/" } },
+    { "src": "/login.html", "dest": "/public/login.html" },
+    { "src": "/privacy.html", "dest": "/public/privacy.html" },
+    { "src": "/refund.html", "dest": "/public/refund.html" },
+    { "src": "/terms.html", "dest": "/public/terms.html" },
     { "src": "/(.*)", "dest": "/public/$1" }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/karimi123.html",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/(.*\\.html)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+      ]
+    }
   ]
 }
