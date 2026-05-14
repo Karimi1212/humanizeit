@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="canonical" href="https://humanizeit.online/">
+<!-- Redirect /index.html to / so Google never sees two URLs for the same page -->
+<script>
+  (function() {
+    var p = window.location.pathname;
+    if (p === '/index.html' || p.endsWith('/index.html')) {
+      window.location.replace(window.location.origin + '/');
+    }
+  })();
+</script>
 <title>HumanizeIt — AI Humanizer | Transform AI Text into Human Writing</title>
 <meta name="description" content="The best AI humanizer online. Transform AI-generated text into natural, undetectable human writing instantly. Works with ChatGPT, Claude, Gemini. 98% human score.">
 <meta name="keywords" content="AI humanizer, AI humanizer online, AI text humanizer, humanize AI text, ChatGPT humanizer, bypass AI detection, AI to human text converter">
