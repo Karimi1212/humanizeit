@@ -6,6 +6,9 @@ Disallow: /api/
 # Block private/test pages
 Disallow: /karimi123.html
 
+# Prevent /index.html from being indexed — canonical is /
+Disallow: /index.html
+
 # Allow all public pages
 Allow: /
 Allow: /login.html
