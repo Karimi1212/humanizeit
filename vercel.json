@@ -1,5 +1,7 @@
 {
   "version": 2,
+  "cleanUrls": true,
+  "trailingSlash": false,
   "routes": [
     {
       "src": "^/(.*)",
@@ -14,6 +16,10 @@
     { "src": "/privacy.html", "dest": "/public/privacy.html" },
     { "src": "/refund.html", "dest": "/public/refund.html" },
     { "src": "/terms.html", "dest": "/public/terms.html" },
+    { "src": "/blog/how-to-bypass-gptzero", "dest": "/blog/how-to-bypass-gptzero.html" },
+    { "src": "/blog/best-free-ai-humanizer", "dest": "/blog/best-free-ai-humanizer.html" },
+    { "src": "/blog/humanize-chatgpt-text", "dest": "/blog/humanize-chatgpt-text.html" },
+    { "src": "/blog/does-turnitin-detect-ai", "dest": "/blog/does-turnitin-detect-ai.html" },
     { "src": "/(.*)", "dest": "/public/$1" }
   ]
 }
