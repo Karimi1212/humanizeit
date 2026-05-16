@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — AI Humanizer Tips, Guides & Tools | HumanizeIt</title>
+<meta name="description" content="Learn how to humanize AI text, bypass GPTZero, pass Turnitin, and make AI-generated content undetectable. Free guides in 10+ languages.">
+<link rel="canonical" href="https://humanizeit.online/blog/">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,800;1,9..144,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1a7a3c; --green-2: #22913f; --green-light: #d1f0db;
+  --green-xlight: #edfbf1; --ink: #0d1f14; --text: #1a2e20;
+  --text-2: #3d5c46; --text-3: #6b9478; --border: rgba(34,120,60,0.13);
+  --border-2: rgba(34,120,60,0.22); --off-white: #f7faf7; --white: #fff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:1000px;margin:0 auto;padding:0 24px}
+
+/* NAV */
+nav{background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:'Fraunces',serif;font-size:20px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:30px;height:30px;background:linear-gradient(135deg,var(--green),var(--green-2));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:24px}
+.nav-links a{font-size:13px;font-weight:500;color:var(--text-2)}
+.nav-links a:hover{color:var(--green);text-decoration:none}
+.nav-cta{background:linear-gradient(135deg,var(--green),var(--green-2));color:#fff !important;padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;transition:all 0.2s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,122,60,0.35)}
+
+/* HERO */
+.hero{padding:72px 0 56px;background:linear-gradient(160deg,var(--white) 0%,var(--green-xlight) 100%);border-bottom:1px solid var(--border);text-align:center}
+.hero-tag{display:inline-block;background:var(--green-xlight);border:1px solid var(--border-2);color:var(--green);font-size:11px;font-weight:600;padding:5px 14px;border-radius:100px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:24px}
+.hero h1{font-family:'Fraunces',serif;font-size:clamp(36px,5vw,58px);font-weight:800;line-height:1.05;letter-spacing:-2px;color:var(--ink);margin-bottom:18px}
+.hero h1 em{font-style:italic;color:var(--green)}
+.hero p{font-size:16px;color:var(--text-2);max-width:520px;margin:0 auto 32px;line-height:1.7}
+.hero-stats{display:flex;align-items:center;justify-content:center;gap:32px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:'Fraunces',serif;font-size:28px;font-weight:800;color:var(--ink)}
+.stat-label{font-size:12px;color:var(--text-3);margin-top:2px}
+
+/* FILTER */
+.filter-bar{padding:32px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-btn{border:1.5px solid var(--border-2);background:var(--white);color:var(--text-2);font-size:12px;font-weight:500;padding:6px 16px;border-radius:100px;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.filter-btn:hover,.filter-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+.filter-label{font-size:12px;font-weight:600;color:var(--text-3);margin-right:4px}
+
+/* GRID */
+.blog-section{padding:16px 0 80px}
+.section-title{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--ink);margin:40px 0 20px;letter-spacing:-0.5px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;margin-bottom:16px}
+
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:24px;transition:all 0.2s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--green-xlight),transparent);opacity:0;transition:opacity 0.2s}
+.card:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 8px 32px rgba(26,122,60,0.12)}
+.card:hover::before{opacity:1}
+.card-inner{position:relative;z-index:1}
+
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.lang-badge{display:flex;align-items:center;gap:6px;background:var(--off-white);border:1px solid var(--border);border-radius:100px;padding:4px 10px 4px 6px;font-size:11px;font-weight:600;color:var(--text-2)}
+.lang-flag{font-size:16px;line-height:1}
+.read-time{font-size:11px;color:var(--text-3)}
+
+.card-tag{display:inline-block;background:var(--green-xlight);color:var(--green);font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px}
+
+.card h3{font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:var(--ink);line-height:1.35;margin-bottom:10px;letter-spacing:-0.3px}
+.card p{font-size:13px;color:var(--text-2);line-height:1.65;margin-bottom:18px}
+
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.card-date{font-size:11px;color:var(--text-3)}
+.card-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--green);transition:gap 0.15s}
+.card:hover .card-link{gap:8px}
+
+/* CTA STRIP */
+.cta-strip{background:linear-gradient(135deg,var(--ink),#1b3324);border-radius:16px;padding:44px 40px;margin:0 0 60px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.cta-strip-text h2{font-family:'Fraunces',serif;font-size:26px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-0.5px}
+.cta-strip-text p{color:rgba(255,255,255,0.65);font-size:14px}
+.cta-strip-btn{flex-shrink:0;background:linear-gradient(135deg,var(--green),var(--green-2));color:#fff;padding:14px 30px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;transition:all 0.2s;box-shadow:0 4px 20px rgba(26,122,60,0.4);white-space:nowrap}
+.cta-strip-btn:hover{transform:translateY(-2px);text-decoration:none}
+
+footer{background:var(--off-white);border-top:1px solid var(--border);padding:36px 0;text-align:center}
+footer p{font-size:12px;color:var(--text-3)}
+
+@media(max-width:600px){
+  .hero-stats{gap:20px}
+  .cta-strip{padding:28px 24px;flex-direction:column;text-align:center}
+  .nav-links a:not(.nav-cta){display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="nav-inner">
+      <a href="https://humanizeit.online" class="logo">
+        <div class="logo-mark">H</div>HumanizeIt
+      </a>
+      <div class="nav-links">
+        <a href="https://humanizeit.online/blog/">Blog</a>
+        <a href="https://humanizeit.online/#tool" class="nav-cta">Try Free →</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-tag">Free Guides & Tips</div>
+    <h1>The <em>AI Humanizer</em><br>Blog</h1>
+    <p>Learn how to make AI text sound human, bypass AI detectors, and pass Turnitin — free guides in 10+ languages.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">14</div><div class="stat-label">Blog Posts</div></div>
+      <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Languages</div></div>
+      <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Always</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOG CONTENT -->
+<div class="blog-section">
+  <div class="container">
+
+    <!-- SECTION: Multilingual -->
+    <div class="section-title">🌍 Multilingual Guides</div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
+            <span class="read-time">5 min read</span>
+          </div>
+          <div class="card-tag">Free Tool</div>
+          <h3>Free AI Humanizer — How to Humanize AI Text for Free</h3>
+          <p>Get 3 free humanizations daily. No sign-up. Works with ChatGPT, Gemini & Claude.</p>
+          <div class="card-footer">
+            <span class="card-date">May 2025</span>
+            <a href="https://humanizeit.online/blog/blog-en.html" class="card-link">Read more →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇪🇸</span> Español</div>
+            <span class="read-time">5 min</span>
+          </div>
+          <div class="card-tag">Estudiantes</div>
+          <h3>Cómo pasar Turnitin con texto de IA — Guía Gratis</h3>
+          <p>Humaniza tu texto de IA y supera Turnitin gratis, sin registro ni tarjeta de crédito.</p>
+          <div class="card-footer">
+            <span class="card-date">Mayo 2025</span>
+            <a href="https://humanizeit.online/blog/blog-es.html" class="card-link">Leer más →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇫🇷</span> Français</div>
+            <span class="read-time">5 min</span>
+          </div>
+          <div class="card-tag">Outil Gratuit</div>
+          <h3>Meilleur Humaniseur IA Gratuit en 2025</h3>
+          <p>Transformez vos textes générés par IA en contenu naturel et indétectable — sans inscription.</p>
+          <div class="card-footer">
+            <span class="card-date">Mai 2025</span>
+            <a href="https://humanizeit.online/blog/blog-fr.html" class="card-link">Lire la suite →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇩🇪</span> Deutsch</div>
+            <span class="read-time">5 Min.</span>
+          </div>
+          <div class="card-tag">Studierende</div>
+          <h3>KI-Text Turnitin umgehen — So funktioniert es gratis</h3>
+          <p>Kostenlos KI-Texte humanisieren und Turnitin & GPTZero zuverlässig überwinden.</p>
+          <div class="card-footer">
+            <span class="card-date">Mai 2025</span>
+            <a href="https://humanizeit.online/blog/blog-de.html" class="card-link">Weiterlesen →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇮🇹</span> Italiano</div>
+            <span class="read-time">5 min</span>
+          </div>
+          <div class="card-tag">Studenti</div>
+          <h3>Come superare GPTZero con testo generato da IA — Gratis</h3>
+          <p>Umanizza il tuo testo AI e supera GPTZero e Turnitin in pochi secondi, gratuitamente.</p>
+          <div class="card-footer">
+            <span class="card-date">Maggio 2025</span>
+            <a href="https://humanizeit.online/blog/blog-it.html" class="card-link">Leggi →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇧🇷</span> Português</div>
+            <span class="read-time">5 min</span>
+          </div>
+          <div class="card-tag">Estudantes</div>
+          <h3>Como passar no Turnitin com texto de IA gratuitamente</h3>
+          <p>Humanize texto de IA grátis e passe pelo Turnitin e GPTZero sem complicações.</p>
+          <div class="card-footer">
+            <span class="card-date">Maio 2025</span>
+            <a href="https://humanizeit.online/blog/blog-pt.html" class="card-link">Ler mais →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇯🇵</span> 日本語</div>
+            <span class="read-time">5分</span>
+          </div>
+          <div class="card-tag">無料ガイド</div>
+          <h3>無料AIヒューマナイザーでGPTZeroを回避する方法</h3>
+          <p>ChatGPT生成テキストを自然な人間らしい文章に変換。登録不要・完全無料。</p>
+          <div class="card-footer">
+            <span class="card-date">2025年5月</span>
+            <a href="https://humanizeit.online/blog/blog-ja.html" class="card-link">続きを読む →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇸🇦</span> العربية</div>
+            <span class="read-time">٥ دقائق</span>
+          </div>
+          <div class="card-tag">دليل مجاني</div>
+          <h3>كيف تتجاوز Turnitin باستخدام نص الذكاء الاصطناعي مجاناً</h3>
+          <p>حوّل نصوص الذكاء الاصطناعي إلى كتابة بشرية طبيعية وتجاوز كاشفات AI مجاناً.</p>
+          <div class="card-footer">
+            <span class="card-date">مايو 2025</span>
+            <a href="https://humanizeit.online/blog/blog-ar.html" class="card-link">اقرأ المزيد →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇨🇳</span> 中文</div>
+            <span class="read-time">5分钟</span>
+          </div>
+          <div class="card-tag">免费指南</div>
+          <h3>免费AI人性化工具：如何绕过GPTZero检测</h3>
+          <p>将AI生成文章转化为自然人类写作，轻松通过GPTZero和Turnitin检测。</p>
+          <div class="card-footer">
+            <span class="card-date">2025年5月</span>
+            <a href="https://humanizeit.online/blog/blog-zh.html" class="card-link">阅读更多 →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇹🇷</span> Türkçe</div>
+            <span class="read-time">5 dk</span>
+          </div>
+          <div class="card-tag">Öğrenci Rehberi</div>
+          <h3>Ücretsiz AI İnsanlaştırıcı ile Turnitin Nasıl Geçilir</h3>
+          <p>AI metni ücretsiz insanlaştır ve Turnitin ile GPTZero'yu saniyeler içinde geç.</p>
+          <div class="card-footer">
+            <span class="card-date">Mayıs 2025</span>
+            <a href="https://humanizeit.online/blog/blog-tr.html" class="card-link">Devamını oku →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SECTION: English Guides -->
+    <div class="section-title">📚 English Guides</div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
+            <span class="read-time">5 min read</span>
+          </div>
+          <div class="card-tag">GPTZero</div>
+          <h3>How to Bypass GPTZero — Complete Guide</h3>
+          <p>Step-by-step guide to making your AI text pass GPTZero detection every time.</p>
+          <div class="card-footer">
+            <span class="card-date">May 2025</span>
+            <a href="https://humanizeit.online/blog/how-to-bypass-gptzero.html" class="card-link">Read more →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
+            <span class="read-time">5 min read</span>
+          </div>
+          <div class="card-tag">Free Tool</div>
+          <h3>Best Free AI Humanizer — Top Picks 2025</h3>
+          <p>We tested the top AI humanizer tools so you don't have to. Here's what actually works.</p>
+          <div class="card-footer">
+            <span class="card-date">May 2025</span>
+            <a href="https://humanizeit.online/blog/best-free-ai-humanizer.html" class="card-link">Read more →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
+            <span class="read-time">5 min read</span>
+          </div>
+          <div class="card-tag">ChatGPT</div>
+          <h3>How to Humanize ChatGPT Text — Make It Sound Natural</h3>
+          <p>ChatGPT writes well but sounds robotic. Here's how to fix that instantly for free.</p>
+          <div class="card-footer">
+            <span class="card-date">May 2025</span>
+            <a href="https://humanizeit.online/blog/humanize-chatgpt-text.html" class="card-link">Read more →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="card-top">
+            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
+            <span class="read-time">5 min read</span>
+          </div>
+          <div class="card-tag">Turnitin</div>
+          <h3>Does Turnitin Detect AI? Everything You Need to Know</h3>
+          <p>Yes — and here's exactly how it works, what it catches, and how to stay safe.</p>
+          <div class="card-footer">
+            <span class="card-date">May 2025</span>
+            <a href="https://humanizeit.online/blog/does-turnitin-detect-ai.html" class="card-link">Read more →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CTA STRIP -->
+    <div class="cta-strip">
+      <div class="cta-strip-text">
+        <h2>Ready to humanize your AI text?</h2>
+        <p>3 free uses every day. No sign-up. Results in under 3 seconds.</p>
+      </div>
+      <a href="https://humanizeit.online/#tool" class="cta-strip-btn">Try HumanizeIt Free →</a>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>© 2025 HumanizeIt — Free AI Humanizer Online · <a href="https://humanizeit.online/privacy.html">Privacy</a> · <a href="https://humanizeit.online/terms.html">Terms</a> · <a href="https://humanizeit.online/sitemap.xml">Sitemap</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
