@@ -1,39 +1,121 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://humanizeit.online/</loc>
-    <lastmod>2025-05-15</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://humanizeit.online/blog/how-to-bypass-gptzero</loc>
-    <lastmod>2025-05-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://humanizeit.online/blog/best-free-ai-humanizer</loc>
-    <lastmod>2025-05-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://humanizeit.online/blog/humanize-chatgpt-text</loc>
-    <lastmod>2025-05-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://humanizeit.online/blog/does-turnitin-detect-ai</loc>
-    <lastmod>2025-05-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://humanizeit.online/login.html</loc>
-    <lastmod>2025-05-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
+<!--  Homepage  -->
+<url>
+<loc>https://humanizeit.online/</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>weekly</changefreq>
+<priority>1.0</priority>
+</url>
+<!--  Blog Index  -->
+<url>
+<loc>https://humanizeit.online/blog/</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>weekly</changefreq>
+<priority>0.9</priority>
+</url>
+<!--  Existing English Blogs  -->
+<url>
+<loc>https://humanizeit.online/blog/how-to-bypass-gptzero.html</loc>
+<lastmod>2025-05-15</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.9</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/best-free-ai-humanizer.html</loc>
+<lastmod>2025-05-15</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.9</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/humanize-chatgpt-text.html</loc>
+<lastmod>2025-05-15</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.9</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/does-turnitin-detect-ai.html</loc>
+<lastmod>2025-05-15</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.9</priority>
+</url>
+<!--  New Multilingual Blogs  -->
+<url>
+<loc>https://humanizeit.online/blog/blog-en.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.9</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-es.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-fr.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-de.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-it.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-pt.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-ja.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-ar.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-zh.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/blog/blog-tr.html</loc>
+<lastmod>2025-05-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<!--  Other Pages  -->
+<url>
+<loc>https://humanizeit.online/login.html</loc>
+<lastmod>2025-05-15</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.5</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/privacy.html</loc>
+<lastmod>2025-05-15</lastmod>
+<changefreq>yearly</changefreq>
+<priority>0.3</priority>
+</url>
+<url>
+<loc>https://humanizeit.online/refund.html</loc>
+<lastmod>2025-05-15</lastmod>
+<changefreq>yearly</changefreq>
+<priority>0.3</priority>
+</url>
 </urlset>
