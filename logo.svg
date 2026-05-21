@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <!-- App icon background -->
+  <rect width="160" height="160" rx="38" fill="#1a7a3c"/>
+  <!-- H left pillar -->
+  <rect x="36" y="38" width="22" height="84" rx="5" fill="#ffffff"/>
+  <!-- H right pillar -->
+  <rect x="102" y="38" width="22" height="84" rx="5" fill="#ffffff"/>
+  <!-- H crossbar -->
+  <rect x="36" y="72" width="88" height="18" rx="5" fill="#ffffff"/>
+  <!-- Spark circle -->
+  <circle cx="132" cy="34" r="18" fill="#22c55e"/>
+  <!-- 4-point star in spark -->
+  <polygon points="132,24 134.5,31.5 142,34 134.5,36.5 132,44 129.5,36.5 122,34 129.5,31.5" fill="#ffffff"/>
+</svg>
