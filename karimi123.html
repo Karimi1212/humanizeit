@@ -3,144 +3,404 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HumanizeIt — Admin Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+<title>Admin — HumanizeIt</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#050508;--surface:#0d0d12;--surface2:#13131a;--surface3:#1a1a24;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--text:#eeeef0;--text2:rgba(238,238,240,0.6);--text3:rgba(238,238,240,0.35);--accent:#7c6dfa;--accent2:#a78bfa;--green:#4ade80;--green-dim:rgba(74,222,128,0.1);--red:#f87171;--red-dim:rgba(248,113,113,0.1);--gold:#fbbf24;--gold-dim:rgba(251,191,36,0.1)}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'Satoshi',sans-serif;font-size:15px;min-height:100vh}
-/* Login screen */
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.login-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:40px;width:100%;max-width:400px}
-.login-logo{font-family:'Clash Display',sans-serif;font-size:20px;font-weight:700;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
-.login-sub{font-size:13px;color:var(--text3);margin-bottom:28px}
-.field{margin-bottom:16px}
-label{display:block;font-size:12px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
-input{width:100%;padding:12px 16px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:'Satoshi',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s}
-input:focus{border-color:rgba(124,109,250,0.4)}
-input::placeholder{color:var(--text3)}
-.btn-login{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:#fff;font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
-.btn-login:hover{opacity:0.9}
-.login-err{font-size:13px;color:var(--red);margin-top:12px;text-align:center}
-/* Dashboard */
-.dashboard{display:none}
-nav{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
-.nav-logo{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.nav-badge{font-size:11px;font-weight:700;letter-spacing:0.5px;background:rgba(124,109,250,0.15);color:var(--accent2);border:1px solid rgba(124,109,250,0.2);padding:3px 10px;border-radius:100px;margin-left:8px}
-.nav-right{display:flex;align-items:center;gap:12px}
-.nav-email{font-size:13px;color:var(--text3)}
-.btn-logout{background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:'Satoshi',sans-serif;font-size:13px;padding:7px 16px;cursor:pointer;transition:all 0.15s}
-.btn-logout:hover{background:var(--red-dim);color:var(--red);border-color:rgba(248,113,113,0.3)}
-.main{padding:32px 24px;max-width:1200px;margin:0 auto}
-.page-title{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;letter-spacing:-1px;margin-bottom:4px}
-.page-sub{font-size:14px;color:var(--text3);margin-bottom:32px}
-/* Stats grid */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
-.stat-label{font-size:12px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
-.stat-value{font-family:'Clash Display',sans-serif;font-size:36px;font-weight:700;letter-spacing:-1px;color:var(--text)}
-.stat-sub{font-size:12px;color:var(--text3);margin-top:4px}
-.stat-card.green .stat-value{color:var(--green)}
-.stat-card.purple .stat-value{color:var(--accent2)}
-.stat-card.gold .stat-value{color:var(--gold)}
-/* Users table */
-.section-title{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:600;letter-spacing:-0.5px;margin-bottom:16px}
-.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:32px}
-.table-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:16px;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
-.th{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3)}
-.table-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:16px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background 0.15s;align-items:center}
-.table-row:last-child{border-bottom:none}
-.table-row:hover{background:var(--surface2)}
-.td{font-size:14px;color:var(--text2)}
-.td.email{color:var(--text);font-weight:500}
-.plan-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:0.5px}
-.plan-free{background:var(--surface3);color:var(--text3);border:1px solid var(--border2)}
-.plan-pro{background:rgba(124,109,250,0.15);color:var(--accent2);border:1px solid rgba(124,109,250,0.3)}
-.loading{text-align:center;padding:40px;color:var(--text3);font-size:14px}
-.empty{text-align:center;padding:40px;color:var(--text3);font-size:14px}
-.refresh-btn{background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:'Satoshi',sans-serif;font-size:13px;padding:7px 16px;cursor:pointer;transition:all 0.15s;margin-bottom:16px}
-.refresh-btn:hover{background:var(--surface2);color:var(--text)}
-@media(max-width:768px){.stats{grid-template-columns:repeat(2,1fr)}.table-header,.table-row{grid-template-columns:2fr 1fr 1fr}}
+:root {
+  --white:        #ffffff;
+  --off-white:    #f7faf7;
+  --surface:      #eef5ee;
+  --surface-2:    #e2ede2;
+  --border:       rgba(34,120,60,0.13);
+  --border-2:     rgba(34,120,60,0.22);
+  --green:        #1a7a3c;
+  --green-2:      #22913f;
+  --green-3:      #2aad4d;
+  --green-light:  #d1f0db;
+  --green-xlight: #edfbf1;
+  --green-dim:    rgba(26,122,60,0.08);
+  --ink:          #0d1f14;
+  --text:         #1a2e20;
+  --text-2:       #3d5c46;
+  --text-3:       #6b9478;
+  --text-muted:   rgba(26,46,32,0.45);
+  --red-soft:     #d94c4c;
+  --red-dim:      rgba(217,76,76,0.07);
+  --gold:         #b45309;
+  --gold-dim:     rgba(180,83,9,0.08);
+  --r:            8px;
+  --r-lg:         14px;
+  --r-xl:         20px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  background: var(--off-white);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LOGIN SCREEN ── */
+.login-screen {
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--white) 0%, var(--off-white) 50%, var(--green-xlight) 100%);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.login-card {
+  background: var(--white);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xl);
+  padding: 40px;
+  width: 100%; max-width: 400px;
+  box-shadow: 0 8px 40px rgba(26,122,60,0.08);
+}
+.login-logo {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 6px;
+}
+.login-logo img { display: block; }
+.login-logo-text {
+  font-family: 'Fraunces', serif;
+  font-size: 20px; font-weight: 800;
+  color: var(--ink); letter-spacing: -0.4px;
+}
+.login-badge {
+  display: inline-block;
+  font-size: 10px; font-weight: 600;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 1px;
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid var(--border-2);
+  padding: 3px 10px; border-radius: 100px;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+.login-heading {
+  font-family: 'Fraunces', serif;
+  font-size: 26px; font-weight: 800;
+  color: var(--ink); letter-spacing: -0.5px;
+  margin-bottom: 6px;
+}
+.login-sub {
+  font-size: 14px; color: var(--text-3);
+  margin-bottom: 28px; line-height: 1.6;
+}
+.field { margin-bottom: 18px; }
+.field label {
+  display: block; font-size: 12px; font-weight: 600;
+  letter-spacing: 0.4px; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 8px;
+  font-family: 'DM Mono', monospace;
+}
+.field input {
+  width: 100%; padding: 12px 16px;
+  background: var(--off-white);
+  border: 1.5px solid var(--border-2);
+  border-radius: var(--r);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif; font-size: 15px;
+  outline: none; transition: border-color 0.18s, background 0.18s;
+}
+.field input:focus { border-color: var(--green); background: var(--white); }
+.field input::placeholder { color: var(--text-muted); }
+.btn-login {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--green), var(--green-2));
+  border: none; border-radius: var(--r);
+  color: #fff; font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; margin-top: 8px;
+  box-shadow: 0 2px 12px rgba(26,122,60,0.30);
+}
+.btn-login:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(26,122,60,0.40); }
+.login-err {
+  font-size: 13px; color: var(--red-soft);
+  background: var(--red-dim); border: 1px solid rgba(217,76,76,0.15);
+  border-radius: var(--r); padding: 9px 14px;
+  margin-top: 14px; text-align: center;
+  font-family: 'DM Mono', monospace;
+  display: none;
+}
+
+/* ── DASHBOARD ── */
+.dashboard { display: none; }
+
+/* Nav */
+.dash-nav {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  position: sticky; top: 0; z-index: 10;
+}
+.dash-nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 66px;
+}
+.dash-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.dash-logo img { display: block; }
+.dash-logo-text {
+  font-family: 'Fraunces', serif;
+  font-size: 20px; font-weight: 800;
+  color: var(--ink); letter-spacing: -0.4px;
+}
+.admin-badge {
+  font-size: 10px; font-weight: 600;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid var(--border-2);
+  padding: 3px 10px; border-radius: 100px;
+}
+.dash-nav-right {
+  display: flex; align-items: center; gap: 12px;
+}
+.dash-email {
+  font-size: 13px; color: var(--text-3);
+  font-family: 'DM Mono', monospace;
+}
+.btn-logout {
+  background: transparent;
+  border: 1.5px solid var(--border-2);
+  border-radius: var(--r); color: var(--text-2);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  padding: 7px 16px; cursor: pointer; transition: all 0.15s;
+}
+.btn-logout:hover {
+  background: var(--red-dim); color: var(--red-soft);
+  border-color: rgba(217,76,76,0.25);
+}
+
+/* Main content */
+.dash-main {
+  max-width: 1200px; margin: 0 auto;
+  padding: 40px 32px;
+}
+.dash-title {
+  font-family: 'Fraunces', serif;
+  font-size: 32px; font-weight: 800;
+  color: var(--ink); letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+.dash-sub {
+  font-size: 13px; color: var(--text-3);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 36px;
+}
+
+/* Stat cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-bottom: 36px;
+}
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 22px;
+}
+.stat-label {
+  font-size: 11px; font-weight: 600;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 10px;
+}
+.stat-value {
+  font-family: 'Fraunces', serif;
+  font-size: 38px; font-weight: 800;
+  letter-spacing: -1.5px; color: var(--ink);
+  line-height: 1;
+}
+.stat-value.green { color: var(--green); }
+.stat-value.gold  { color: var(--gold); }
+.stat-value.muted { color: var(--text-2); }
+.stat-foot {
+  font-size: 12px; color: var(--text-muted);
+  margin-top: 6px; font-family: 'DM Mono', monospace;
+}
+
+/* Section header */
+.section-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: 20px; font-weight: 700;
+  color: var(--ink); letter-spacing: -0.4px;
+}
+.btn-refresh {
+  background: transparent;
+  border: 1.5px solid var(--border-2);
+  border-radius: var(--r); color: var(--text-2);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  padding: 7px 16px; cursor: pointer; transition: all 0.15s;
+}
+.btn-refresh:hover { background: var(--surface); color: var(--green); border-color: var(--green); }
+
+/* Table */
+.table-wrap {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.table-head {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr 1fr 1fr 1fr;
+  gap: 16px; padding: 14px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.th {
+  font-size: 11px; font-weight: 600;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--text-3);
+}
+.table-row {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr 1fr 1fr 1fr;
+  gap: 16px; padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s; align-items: center;
+}
+.table-row:last-child { border-bottom: none; }
+.table-row:hover { background: var(--off-white); }
+.td { font-size: 14px; color: var(--text-2); }
+.td.email { color: var(--ink); font-weight: 500; }
+.plan-badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 100px;
+  font-size: 11px; font-weight: 600;
+  font-family: 'DM Mono', monospace; letter-spacing: 0.5px;
+}
+.plan-free {
+  background: var(--surface-2);
+  color: var(--text-3);
+  border: 1px solid var(--border-2);
+}
+.plan-pro {
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid var(--border-2);
+}
+.table-loading, .table-empty {
+  text-align: center; padding: 48px;
+  color: var(--text-3); font-size: 14px;
+  font-family: 'DM Mono', monospace;
+}
+
+@media(max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .table-head, .table-row { grid-template-columns: 2fr 1fr 1fr; }
+  .th:nth-child(4), .th:nth-child(5),
+  .td:nth-child(4), .td:nth-child(5) { display: none; }
+}
+@media(max-width: 600px) {
+  .dash-main { padding: 24px 16px; }
+  .dash-nav { padding: 0 16px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div class="login-wrap" id="login-wrap">
+<!-- ── LOGIN ── -->
+<div class="login-screen" id="login-screen">
   <div class="login-card">
-    <div class="login-logo">HumanizeIt</div>
-    <p class="login-sub">Admin Dashboard — Restricted Access</p>
+    <div class="login-logo">
+      <img src="/logo.svg" alt="HumanizeIt" height="32">
+      <span class="login-logo-text">HumanizeIt</span>
+    </div>
+    <div class="login-badge">Admin Access</div>
+    <h1 class="login-heading">Dashboard</h1>
+    <p class="login-sub">Restricted to authorised admins only.</p>
     <div class="field">
       <label>Admin Email</label>
-      <input type="email" id="admin-email" placeholder="your@email.com">
+      <input type="email" id="admin-email" placeholder="your@email.com" autocomplete="email">
     </div>
     <div class="field">
       <label>Password</label>
-      <input type="password" id="admin-pass" placeholder="••••••••">
+      <input type="password" id="admin-pass" placeholder="••••••••" autocomplete="current-password">
     </div>
     <button class="btn-login" onclick="adminLogin()">Access Dashboard →</button>
     <div class="login-err" id="login-err"></div>
   </div>
 </div>
 
-<!-- DASHBOARD -->
+<!-- ── DASHBOARD ── -->
 <div class="dashboard" id="dashboard">
-  <nav>
-    <div style="display:flex;align-items:center">
-      <div class="nav-logo">HumanizeIt</div>
-      <span class="nav-badge">ADMIN</span>
-    </div>
-    <div class="nav-right">
-      <span class="nav-email" id="admin-email-display"></span>
-      <button class="btn-logout" onclick="logout()">Sign Out</button>
+  <nav class="dash-nav">
+    <div class="dash-nav-inner">
+      <a href="/" class="dash-logo">
+        <img src="/logo.svg" alt="HumanizeIt" height="32">
+        <span class="dash-logo-text">HumanizeIt</span>
+        <span class="admin-badge">Admin</span>
+      </a>
+      <div class="dash-nav-right">
+        <span class="dash-email" id="admin-email-display"></span>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
     </div>
   </nav>
 
-  <div class="main">
-    <div class="page-title">Admin Dashboard</div>
-    <p class="page-sub" id="last-updated">Loading...</p>
+  <div class="dash-main">
+    <h1 class="dash-title">Admin Dashboard</h1>
+    <p class="dash-sub" id="last-updated">Loading data...</p>
 
-    <!-- Stats -->
-    <div class="stats">
+    <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">Total Users</div>
         <div class="stat-value" id="stat-total">—</div>
-        <div class="stat-sub">registered accounts</div>
+        <div class="stat-foot">registered accounts</div>
       </div>
-      <div class="stat-card green">
+      <div class="stat-card">
         <div class="stat-label">Pro Users</div>
-        <div class="stat-value" id="stat-pro">—</div>
-        <div class="stat-sub">paying customers</div>
+        <div class="stat-value green" id="stat-pro">—</div>
+        <div class="stat-foot">paying customers</div>
       </div>
-      <div class="stat-card gold">
+      <div class="stat-card">
         <div class="stat-label">Monthly Revenue</div>
-        <div class="stat-value" id="stat-revenue">—</div>
-        <div class="stat-sub">estimated</div>
+        <div class="stat-value gold" id="stat-revenue">—</div>
+        <div class="stat-foot">estimated MRR</div>
       </div>
-      <div class="stat-card purple">
+      <div class="stat-card">
         <div class="stat-label">Free Users</div>
-        <div class="stat-value" id="stat-free">—</div>
-        <div class="stat-sub">on free plan</div>
+        <div class="stat-value muted" id="stat-free">—</div>
+        <div class="stat-foot">on free plan</div>
       </div>
     </div>
 
-    <!-- Users table -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div class="section-row">
       <div class="section-title">All Users</div>
-      <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+      <button class="btn-refresh" onclick="loadData()">↻ Refresh</button>
     </div>
 
     <div class="table-wrap">
-      <div class="table-header">
+      <div class="table-head">
         <div class="th">Email</div>
         <div class="th">Plan</div>
-        <div class="th">Requests Today</div>
-        <div class="th">Last Active</div>
+        <div class="th">Requests today</div>
+        <div class="th">Last active</div>
         <div class="th">Joined</div>
       </div>
       <div id="users-list">
-        <div class="loading">Loading users...</div>
+        <div class="table-loading">Loading users...</div>
       </div>
     </div>
   </div>
@@ -149,89 +409,89 @@ nav{background:var(--surface);border-bottom:1px solid var(--border);padding:16px
 <script>
 const SUPABASE_URL = 'https://fiofgbtouimvxrlhyous.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi';
-const ADMIN_EMAIL = 'hayatullahkarimi1212@gmail.com'; // Only this email can access
+const ADMIN_EMAIL  = 'hayatullahkarimi1212@gmail.com';
 
 const { createClient } = supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function adminLogin() {
   const email = document.getElementById('admin-email').value.trim();
-  const pass = document.getElementById('admin-pass').value;
-  const err = document.getElementById('login-err');
+  const pass  = document.getElementById('admin-pass').value;
+  const err   = document.getElementById('login-err');
+  err.style.display = 'none';
 
   if (email !== ADMIN_EMAIL) {
     err.textContent = '⛔ Access denied. Admins only.';
-    return;
+    err.style.display = 'block'; return;
   }
 
   const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-  if (error) { err.textContent = error.message; return; }
-
+  if (error) {
+    err.textContent = error.message;
+    err.style.display = 'block'; return;
+  }
   showDashboard(email);
 }
 
 function showDashboard(email) {
-  document.getElementById('login-wrap').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'none';
   document.getElementById('dashboard').style.display = 'block';
   document.getElementById('admin-email-display').textContent = email;
   loadData();
 }
 
 async function loadData() {
-  document.getElementById('last-updated').textContent = 'Updated: ' + new Date().toLocaleString();
+  document.getElementById('last-updated').textContent =
+    'Last updated: ' + new Date().toLocaleString();
 
-  const { data: profiles, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+  const { data: profiles, error } = await sb
+    .from('profiles').select('*').order('created_at', { ascending: false });
 
   if (error || !profiles) {
-    document.getElementById('users-list').innerHTML = '<div class="empty">Error loading users. Check Supabase RLS policies.</div>';
+    document.getElementById('users-list').innerHTML =
+      '<div class="table-empty">Error loading users. Check Supabase RLS policies.</div>';
     return;
   }
 
-  // Stats
-  const total = profiles.length;
-  const pro = profiles.filter(p => p.plan === 'pro').length;
-  const free = total - pro;
+  const total   = profiles.length;
+  const pro     = profiles.filter(p => p.plan === 'pro').length;
+  const free    = total - pro;
   const revenue = pro * 9;
 
-  document.getElementById('stat-total').textContent = total;
-  document.getElementById('stat-pro').textContent = pro;
-  document.getElementById('stat-free').textContent = free;
+  document.getElementById('stat-total').textContent   = total;
+  document.getElementById('stat-pro').textContent     = pro;
+  document.getElementById('stat-free').textContent    = free;
   document.getElementById('stat-revenue').textContent = '$' + revenue;
 
-  // Users list
-  if (profiles.length === 0) {
-    document.getElementById('users-list').innerHTML = '<div class="empty">No users yet. Share your website to get started!</div>';
+  if (!profiles.length) {
+    document.getElementById('users-list').innerHTML =
+      '<div class="table-empty">No users yet. Share your site to get started!</div>';
     return;
   }
 
-  const rows = profiles.map(p => {
-    const joined = new Date(p.created_at).toLocaleDateString();
+  document.getElementById('users-list').innerHTML = profiles.map(p => {
+    const joined     = new Date(p.created_at).toLocaleDateString();
     const lastActive = p.last_request_date || 'Never';
-    const planBadge = p.plan === 'pro'
+    const badge      = p.plan === 'pro'
       ? '<span class="plan-badge plan-pro">PRO</span>'
       : '<span class="plan-badge plan-free">FREE</span>';
-
     return `
       <div class="table-row">
-        <div class="td email">${p.email || 'Unknown'}</div>
-        <div class="td">${planBadge}</div>
+        <div class="td email">${p.email || '—'}</div>
+        <div class="td">${badge}</div>
         <div class="td">${p.requests_today || 0}</div>
         <div class="td">${lastActive}</div>
         <div class="td">${joined}</div>
-      </div>
-    `;
+      </div>`;
   }).join('');
-
-  document.getElementById('users-list').innerHTML = rows;
 }
 
 async function logout() {
   await sb.auth.signOut();
-  document.getElementById('login-wrap').style.display = 'flex';
+  document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('dashboard').style.display = 'none';
 }
 
-// Check if already logged in
 sb.auth.getSession().then(({ data }) => {
   if (data.session?.user?.email === ADMIN_EMAIL) {
     showDashboard(data.session.user.email);
