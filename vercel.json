@@ -14,20 +14,11 @@
       "status": 301
     },
     { "src": "/api/humanize", "dest": "/api/humanize.js" },
-    { "src": "/", "dest": "/public/index.html" },
+    { "src": "/", "dest": "/index.html" },
     { "src": "/index.html", "headers": { "Location": "/" }, "status": 301 },
-    { "src": "/login.html", "dest": "/public/login.html" },
-    { "src": "/privacy.html", "dest": "/public/privacy.html" },
-    { "src": "/refund.html", "dest": "/public/refund.html" },
-    { "src": "/terms.html", "dest": "/public/terms.html" },
-    { "src": "/blog/how-to-bypass-gptzero", "dest": "/blog/how-to-bypass-gptzero.html" },
-    { "src": "/blog/best-free-ai-humanizer", "dest": "/blog/best-free-ai-humanizer.html" },
-    { "src": "/blog/humanize-chatgpt-text", "dest": "/blog/humanize-chatgpt-text.html" },
-    { "src": "/blog/does-turnitin-detect-ai", "dest": "/blog/does-turnitin-detect-ai.html" },
-    { "src": "/blog/humanize-claude-text", "dest": "/blog/humanize-claude-text.html" },
-    { "src": "/blog/how-ai-detectors-work", "dest": "/blog/how-ai-detectors-work.html" },
-    { "src": "/blog/bypass-turnitin-ai-detection", "dest": "/blog/bypass-turnitin-ai-detection.html" },
-    { "src": "/blog/ai-text-vs-human-text", "dest": "/blog/ai-text-vs-human-text.html" },
-    { "src": "/(.*)", "dest": "/public/$1" }
+    { "src": "/login.html", "dest": "/login.html" },
+    { "src": "/privacy.html", "dest": "/privacy.html" },
+    { "src": "/refund.html", "dest": "/refund.html" },
+    { "src": "/terms.html", "dest": "/terms.html" }
   ]
 }
