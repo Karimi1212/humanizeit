@@ -22,8 +22,6 @@ body{background:var(--white);color:var(--text);font-family:'DM Sans',sans-serif;
 a{color:var(--green);text-decoration:none}
 a:hover{text-decoration:underline}
 .container{max-width:1000px;margin:0 auto;padding:0 24px}
-
-/* NAV */
 nav{background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;height:60px}
 .logo{font-family:'Fraunces',serif;font-size:20px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;text-decoration:none}
@@ -33,8 +31,6 @@ nav{background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);border-bottom:1
 .nav-links a:hover{color:var(--green);text-decoration:none}
 .nav-cta{background:linear-gradient(135deg,var(--green),var(--green-2));color:#fff !important;padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;transition:all 0.2s}
 .nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,122,60,0.35)}
-
-/* HERO */
 .hero{padding:72px 0 56px;background:linear-gradient(160deg,var(--white) 0%,var(--green-xlight) 100%);border-bottom:1px solid var(--border);text-align:center}
 .hero-tag{display:inline-block;background:var(--green-xlight);border:1px solid var(--border-2);color:var(--green);font-size:11px;font-weight:600;padding:5px 14px;border-radius:100px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:24px}
 .hero h1{font-family:'Fraunces',serif;font-size:clamp(36px,5vw,58px);font-weight:800;line-height:1.05;letter-spacing:-2px;color:var(--ink);margin-bottom:18px}
@@ -44,51 +40,37 @@ nav{background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);border-bottom:1
 .stat{text-align:center}
 .stat-num{font-family:'Fraunces',serif;font-size:28px;font-weight:800;color:var(--ink)}
 .stat-label{font-size:12px;color:var(--text-3);margin-top:2px}
-
-/* FILTER */
 .filter-bar{padding:32px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .filter-btn{border:1.5px solid var(--border-2);background:var(--white);color:var(--text-2);font-size:12px;font-weight:500;padding:6px 16px;border-radius:100px;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif}
 .filter-btn:hover,.filter-btn.active{background:var(--green);border-color:var(--green);color:#fff}
 .filter-label{font-size:12px;font-weight:600;color:var(--text-3);margin-right:4px}
-
-/* GRID */
 .blog-section{padding:16px 0 80px}
 .section-title{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--ink);margin:40px 0 20px;letter-spacing:-0.5px;display:flex;align-items:center;gap:10px}
 .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
-
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;margin-bottom:16px}
-
 .card{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:24px;transition:all 0.2s;position:relative;overflow:hidden}
 .card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--green-xlight),transparent);opacity:0;transition:opacity 0.2s}
 .card:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 8px 32px rgba(26,122,60,0.12)}
 .card:hover::before{opacity:1}
 .card-inner{position:relative;z-index:1}
-
 .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .lang-badge{display:flex;align-items:center;gap:6px;background:var(--off-white);border:1px solid var(--border);border-radius:100px;padding:4px 10px 4px 6px;font-size:11px;font-weight:600;color:var(--text-2)}
 .lang-flag{font-size:16px;line-height:1}
 .read-time{font-size:11px;color:var(--text-3)}
-
 .card-tag{display:inline-block;background:var(--green-xlight);color:var(--green);font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px}
-
 .card h3{font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:var(--ink);line-height:1.35;margin-bottom:10px;letter-spacing:-0.3px}
 .card p{font-size:13px;color:var(--text-2);line-height:1.65;margin-bottom:18px}
-
 .card-footer{display:flex;align-items:center;justify-content:space-between}
 .card-date{font-size:11px;color:var(--text-3)}
 .card-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--green);transition:gap 0.15s}
 .card:hover .card-link{gap:8px}
-
-/* CTA STRIP */
 .cta-strip{background:linear-gradient(135deg,var(--ink),#1b3324);border-radius:16px;padding:44px 40px;margin:0 0 60px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .cta-strip-text h2{font-family:'Fraunces',serif;font-size:26px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-0.5px}
 .cta-strip-text p{color:rgba(255,255,255,0.65);font-size:14px}
 .cta-strip-btn{flex-shrink:0;background:linear-gradient(135deg,var(--green),var(--green-2));color:#fff;padding:14px 30px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;transition:all 0.2s;box-shadow:0 4px 20px rgba(26,122,60,0.4);white-space:nowrap}
 .cta-strip-btn:hover{transform:translateY(-2px);text-decoration:none}
-
 footer{background:var(--off-white);border-top:1px solid var(--border);padding:36px 0;text-align:center}
 footer p{font-size:12px;color:var(--text-3)}
-
 @media(max-width:600px){
   .hero-stats{gap:20px}
   .cta-strip{padding:28px 24px;flex-direction:column;text-align:center}
@@ -112,257 +94,323 @@ footer p{font-size:12px;color:var(--text-3)}
   </div>
 </nav>
 
-<!-- HERO -->
 <div class="hero">
   <div class="container">
     <div class="hero-tag">Free Guides & Tips</div>
     <h1>The <em>AI Humanizer</em><br>Blog</h1>
     <p>Learn how to make AI text sound human, bypass AI detectors, and pass Turnitin — free guides in 10+ languages.</p>
     <div class="hero-stats">
-      <div class="stat"><div class="stat-num">14</div><div class="stat-label">Blog Posts</div></div>
+      <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Blog Posts</div></div>
       <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Languages</div></div>
       <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Always</div></div>
     </div>
   </div>
 </div>
 
-<!-- BLOG CONTENT -->
 <div class="blog-section">
   <div class="container">
 
-    <!-- SECTION: Multilingual -->
+    <!-- MULTILINGUAL -->
     <div class="section-title">🌍 Multilingual Guides</div>
     <div class="grid">
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
-            <span class="read-time">5 min read</span>
-          </div>
-          <div class="card-tag">Free Tool</div>
-          <h3>Free AI Humanizer — How to Humanize AI Text for Free</h3>
-          <p>Get 3 free humanizations daily. No sign-up. Works with ChatGPT, Gemini & Claude.</p>
-          <div class="card-footer">
-            <span class="card-date">May 2025</span>
-            <a href="https://humanizeit.online/blog/blog-en.html" class="card-link">Read more →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Free Tool</div>
+        <h3>Free AI Humanizer — How to Humanize AI Text for Free</h3>
+        <p>Get 3 free humanizations daily. No sign-up. Works with ChatGPT, Gemini & Claude.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/blog-en.html" class="card-link">Read more →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇪🇸</span> Español</div>
-            <span class="read-time">5 min</span>
-          </div>
-          <div class="card-tag">Estudiantes</div>
-          <h3>Cómo pasar Turnitin con texto de IA — Guía Gratis</h3>
-          <p>Humaniza tu texto de IA y supera Turnitin gratis, sin registro ni tarjeta de crédito.</p>
-          <div class="card-footer">
-            <span class="card-date">Mayo 2025</span>
-            <a href="https://humanizeit.online/blog/blog-es.html" class="card-link">Leer más →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇪🇸</span> Español</div><span class="read-time">5 min</span></div>
+        <div class="card-tag">Estudiantes</div>
+        <h3>Cómo pasar Turnitin con texto de IA — Guía Gratis</h3>
+        <p>Humaniza tu texto de IA y supera Turnitin gratis, sin registro ni tarjeta de crédito.</p>
+        <div class="card-footer"><span class="card-date">Mayo 2026</span><a href="https://humanizeit.online/blog/blog-es.html" class="card-link">Leer más →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇫🇷</span> Français</div>
-            <span class="read-time">5 min</span>
-          </div>
-          <div class="card-tag">Outil Gratuit</div>
-          <h3>Meilleur Humaniseur IA Gratuit en 2025</h3>
-          <p>Transformez vos textes générés par IA en contenu naturel et indétectable — sans inscription.</p>
-          <div class="card-footer">
-            <span class="card-date">Mai 2025</span>
-            <a href="https://humanizeit.online/blog/blog-fr.html" class="card-link">Lire la suite →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇫🇷</span> Français</div><span class="read-time">5 min</span></div>
+        <div class="card-tag">Outil Gratuit</div>
+        <h3>Meilleur Humaniseur IA Gratuit en 2025</h3>
+        <p>Transformez vos textes générés par IA en contenu naturel et indétectable — sans inscription.</p>
+        <div class="card-footer"><span class="card-date">Mai 2026</span><a href="https://humanizeit.online/blog/blog-fr.html" class="card-link">Lire la suite →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇩🇪</span> Deutsch</div>
-            <span class="read-time">5 Min.</span>
-          </div>
-          <div class="card-tag">Studierende</div>
-          <h3>KI-Text Turnitin umgehen — So funktioniert es gratis</h3>
-          <p>Kostenlos KI-Texte humanisieren und Turnitin & GPTZero zuverlässig überwinden.</p>
-          <div class="card-footer">
-            <span class="card-date">Mai 2025</span>
-            <a href="https://humanizeit.online/blog/blog-de.html" class="card-link">Weiterlesen →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇩🇪</span> Deutsch</div><span class="read-time">5 Min.</span></div>
+        <div class="card-tag">Studierende</div>
+        <h3>KI-Text Turnitin umgehen — So funktioniert es gratis</h3>
+        <p>Kostenlos KI-Texte humanisieren und Turnitin & GPTZero zuverlässig überwinden.</p>
+        <div class="card-footer"><span class="card-date">Mai 2026</span><a href="https://humanizeit.online/blog/blog-de.html" class="card-link">Weiterlesen →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇮🇹</span> Italiano</div>
-            <span class="read-time">5 min</span>
-          </div>
-          <div class="card-tag">Studenti</div>
-          <h3>Come superare GPTZero con testo generato da IA — Gratis</h3>
-          <p>Umanizza il tuo testo AI e supera GPTZero e Turnitin in pochi secondi, gratuitamente.</p>
-          <div class="card-footer">
-            <span class="card-date">Maggio 2025</span>
-            <a href="https://humanizeit.online/blog/blog-it.html" class="card-link">Leggi →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇮🇹</span> Italiano</div><span class="read-time">5 min</span></div>
+        <div class="card-tag">Studenti</div>
+        <h3>Come superare GPTZero con testo generato da IA — Gratis</h3>
+        <p>Umanizza il tuo testo AI e supera GPTZero e Turnitin in pochi secondi, gratuitamente.</p>
+        <div class="card-footer"><span class="card-date">Maggio 2026</span><a href="https://humanizeit.online/blog/blog-it.html" class="card-link">Leggi →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇧🇷</span> Português</div>
-            <span class="read-time">5 min</span>
-          </div>
-          <div class="card-tag">Estudantes</div>
-          <h3>Como passar no Turnitin com texto de IA gratuitamente</h3>
-          <p>Humanize texto de IA grátis e passe pelo Turnitin e GPTZero sem complicações.</p>
-          <div class="card-footer">
-            <span class="card-date">Maio 2025</span>
-            <a href="https://humanizeit.online/blog/blog-pt.html" class="card-link">Ler mais →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇧🇷</span> Português</div><span class="read-time">5 min</span></div>
+        <div class="card-tag">Estudantes</div>
+        <h3>Como passar no Turnitin com texto de IA gratuitamente</h3>
+        <p>Humanize texto de IA grátis e passe pelo Turnitin e GPTZero sem complicações.</p>
+        <div class="card-footer"><span class="card-date">Maio 2026</span><a href="https://humanizeit.online/blog/blog-pt.html" class="card-link">Ler mais →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇯🇵</span> 日本語</div>
-            <span class="read-time">5分</span>
-          </div>
-          <div class="card-tag">無料ガイド</div>
-          <h3>無料AIヒューマナイザーでGPTZeroを回避する方法</h3>
-          <p>ChatGPT生成テキストを自然な人間らしい文章に変換。登録不要・完全無料。</p>
-          <div class="card-footer">
-            <span class="card-date">2025年5月</span>
-            <a href="https://humanizeit.online/blog/blog-ja.html" class="card-link">続きを読む →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇯🇵</span> 日本語</div><span class="read-time">5分</span></div>
+        <div class="card-tag">無料ガイド</div>
+        <h3>無料AIヒューマナイザーでGPTZeroを回避する方法</h3>
+        <p>ChatGPT生成テキストを自然な人間らしい文章に変換。登録不要・完全無料。</p>
+        <div class="card-footer"><span class="card-date">2026年5月</span><a href="https://humanizeit.online/blog/blog-ja.html" class="card-link">続きを読む →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇸🇦</span> العربية</div>
-            <span class="read-time">٥ دقائق</span>
-          </div>
-          <div class="card-tag">دليل مجاني</div>
-          <h3>كيف تتجاوز Turnitin باستخدام نص الذكاء الاصطناعي مجاناً</h3>
-          <p>حوّل نصوص الذكاء الاصطناعي إلى كتابة بشرية طبيعية وتجاوز كاشفات AI مجاناً.</p>
-          <div class="card-footer">
-            <span class="card-date">مايو 2025</span>
-            <a href="https://humanizeit.online/blog/blog-ar.html" class="card-link">اقرأ المزيد →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇸🇦</span> العربية</div><span class="read-time">٥ دقائق</span></div>
+        <div class="card-tag">دليل مجاني</div>
+        <h3>كيف تتجاوز Turnitin باستخدام نص الذكاء الاصطناعي مجاناً</h3>
+        <p>حوّل نصوص الذكاء الاصطناعي إلى كتابة بشرية طبيعية وتجاوز كاشفات AI مجاناً.</p>
+        <div class="card-footer"><span class="card-date">مايو 2026</span><a href="https://humanizeit.online/blog/blog-ar.html" class="card-link">اقرأ المزيد →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇨🇳</span> 中文</div>
-            <span class="read-time">5分钟</span>
-          </div>
-          <div class="card-tag">免费指南</div>
-          <h3>免费AI人性化工具：如何绕过GPTZero检测</h3>
-          <p>将AI生成文章转化为自然人类写作，轻松通过GPTZero和Turnitin检测。</p>
-          <div class="card-footer">
-            <span class="card-date">2025年5月</span>
-            <a href="https://humanizeit.online/blog/blog-zh.html" class="card-link">阅读更多 →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇨🇳</span> 中文</div><span class="read-time">5分钟</span></div>
+        <div class="card-tag">免费指南</div>
+        <h3>免费AI人性化工具：如何绕过GPTZero检测</h3>
+        <p>将AI生成文章转化为自然人类写作，轻松通过GPTZero和Turnitin检测。</p>
+        <div class="card-footer"><span class="card-date">2026年5月</span><a href="https://humanizeit.online/blog/blog-zh.html" class="card-link">阅读更多 →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇹🇷</span> Türkçe</div>
-            <span class="read-time">5 dk</span>
-          </div>
-          <div class="card-tag">Öğrenci Rehberi</div>
-          <h3>Ücretsiz AI İnsanlaştırıcı ile Turnitin Nasıl Geçilir</h3>
-          <p>AI metni ücretsiz insanlaştır ve Turnitin ile GPTZero'yu saniyeler içinde geç.</p>
-          <div class="card-footer">
-            <span class="card-date">Mayıs 2025</span>
-            <a href="https://humanizeit.online/blog/blog-tr.html" class="card-link">Devamını oku →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇹🇷</span> Türkçe</div><span class="read-time">5 dk</span></div>
+        <div class="card-tag">Öğrenci Rehberi</div>
+        <h3>Ücretsiz AI İnsanlaştırıcı ile Turnitin Nasıl Geçilir</h3>
+        <p>AI metni ücretsiz insanlaştır ve Turnitin ile GPTZero'yu saniyeler içinde geç.</p>
+        <div class="card-footer"><span class="card-date">Mayıs 2026</span><a href="https://humanizeit.online/blog/blog-tr.html" class="card-link">Devamını oku →</a></div>
+      </div></div>
 
     </div>
 
-    <!-- SECTION: English Guides -->
+    <!-- ENGLISH GUIDES -->
     <div class="section-title">📚 English Guides</div>
     <div class="grid">
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
-            <span class="read-time">5 min read</span>
-          </div>
-          <div class="card-tag">GPTZero</div>
-          <h3>How to Bypass GPTZero — Complete Guide</h3>
-          <p>Step-by-step guide to making your AI text pass GPTZero detection every time.</p>
-          <div class="card-footer">
-            <span class="card-date">May 2025</span>
-            <a href="https://humanizeit.online/blog/how-to-bypass-gptzero.html" class="card-link">Read more →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">GPTZero</div>
+        <h3>How to Bypass GPTZero — Complete Guide</h3>
+        <p>Step-by-step guide to making your AI text pass GPTZero detection every time.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/how-to-bypass-gptzero.html" class="card-link">Read more →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
-            <span class="read-time">5 min read</span>
-          </div>
-          <div class="card-tag">Free Tool</div>
-          <h3>Best Free AI Humanizer — Top Picks 2025</h3>
-          <p>We tested the top AI humanizer tools so you don't have to. Here's what actually works.</p>
-          <div class="card-footer">
-            <span class="card-date">May 2025</span>
-            <a href="https://humanizeit.online/blog/best-free-ai-humanizer.html" class="card-link">Read more →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Free Tool</div>
+        <h3>Best Free AI Humanizer — Top Picks 2025</h3>
+        <p>We tested the top AI humanizer tools so you don't have to. Here's what actually works.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/best-free-ai-humanizer.html" class="card-link">Read more →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
-            <span class="read-time">5 min read</span>
-          </div>
-          <div class="card-tag">ChatGPT</div>
-          <h3>How to Humanize ChatGPT Text — Make It Sound Natural</h3>
-          <p>ChatGPT writes well but sounds robotic. Here's how to fix that instantly for free.</p>
-          <div class="card-footer">
-            <span class="card-date">May 2025</span>
-            <a href="https://humanizeit.online/blog/humanize-chatgpt-text.html" class="card-link">Read more →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">ChatGPT</div>
+        <h3>How to Humanize ChatGPT Text — Make It Sound Natural</h3>
+        <p>ChatGPT writes well but sounds robotic. Here's how to fix that instantly for free.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/humanize-chatgpt-text.html" class="card-link">Read more →</a></div>
+      </div></div>
 
-      <div class="card">
-        <div class="card-inner">
-          <div class="card-top">
-            <div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div>
-            <span class="read-time">5 min read</span>
-          </div>
-          <div class="card-tag">Turnitin</div>
-          <h3>Does Turnitin Detect AI? Everything You Need to Know</h3>
-          <p>Yes — and here's exactly how it works, what it catches, and how to stay safe.</p>
-          <div class="card-footer">
-            <span class="card-date">May 2025</span>
-            <a href="https://humanizeit.online/blog/does-turnitin-detect-ai.html" class="card-link">Read more →</a>
-          </div>
-        </div>
-      </div>
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Turnitin</div>
+        <h3>Does Turnitin Detect AI? Everything You Need to Know</h3>
+        <p>Yes — and here's exactly how it works, what it catches, and how to stay safe.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/does-turnitin-detect-ai.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Turnitin</div>
+        <h3>How to Bypass Turnitin AI Detection — Full Guide</h3>
+        <p>The exact steps to make AI-written essays pass Turnitin's AI detection in 2025.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/bypass-turnitin-ai-detection.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Essays</div>
+        <h3>AI Humanizer for Essays — Make Any Essay Undetectable</h3>
+        <p>How to humanize AI essays for school, college, or work without losing quality.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/ai-humanizer-for-essays.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Gemini</div>
+        <h3>How to Humanize Gemini Text — Make It Sound Natural</h3>
+        <p>Google Gemini outputs are easy to detect. Here's how to fix that for free.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/how-to-humanize-gemini-text.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Originality.ai</div>
+        <h3>How to Bypass Originality.ai — Proven Methods</h3>
+        <p>Originality.ai is tough but beatable. Here's exactly how to do it for free.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/bypass-originality-ai.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">AI Detectors</div>
+        <h3>How AI Detectors Work — And How to Beat Them</h3>
+        <p>Understanding the science behind AI detection is the first step to defeating it.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/how-ai-detectors-work.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Claude</div>
+        <h3>How to Humanize Claude AI Text — Make It Undetectable</h3>
+        <p>Claude writes clearly but sounds robotic. Here's how to humanize it instantly.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/humanize-claude-text.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Free Tool</div>
+        <h3>Free AI Humanizer — No Sign-Up Required</h3>
+        <p>The only AI humanizer that gives you 3 free uses daily with zero registration.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/free-ai-humanizer-no-sign-up.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">ChatGPT</div>
+        <h3>How to Make a ChatGPT Essay Undetectable</h3>
+        <p>Your ChatGPT essay can pass every detector — here's the exact process.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/how-to-make-chatgpt-essay-undetectable.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Analysis</div>
+        <h3>AI Text vs Human Text — What's the Difference?</h3>
+        <p>Side-by-side comparison of how AI and humans write differently, and why it matters.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/ai-text-vs-human-text.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Undetectable</div>
+        <h3>How to Make AI Text Undetectable — Complete 2026 Guide</h3>
+        <p>Everything you need to make any AI-generated text completely undetectable.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/how-to-make-ai-text-undetectable.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇬🇧</span> English</div><span class="read-time">5 min read</span></div>
+        <div class="card-tag">Comparison</div>
+        <h3>HumanizeIt vs Undetectable AI — Which Is Better in 2026?</h3>
+        <p>A head-to-head comparison of HumanizeIt and Undetectable AI to help you choose the right tool.</p>
+        <div class="card-footer"><span class="card-date">May 2026</span><a href="https://humanizeit.online/blog/humanzeit-vs-undetectable-ai.html" class="card-link">Read more →</a></div>
+      </div></div>
+
+    </div>
+
+    <!-- ARABIC BLOGS -->
+    <div class="section-title">🇸🇦 Arabic Guides — المدونات العربية</div>
+    <div class="grid">
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇸🇦</span> العربية</div><span class="read-time">٥ دقائق</span></div>
+        <div class="card-tag">دليل مجاني</div>
+        <h3>كيف تجعل نص الذكاء الاصطناعي غير قابل للاكتشاف — الدليل الكامل</h3>
+        <p>تعرّف على أفضل الطرق لتحويل نصوص AI إلى كتابة بشرية طبيعية تماماً.</p>
+        <div class="card-footer"><span class="card-date">مايو 2026</span><a href="https://humanizeit.online/blog/ar-blog-1.html" class="card-link">اقرأ المزيد →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇸🇦</span> العربية</div><span class="read-time">٥ دقائق</span></div>
+        <div class="card-tag">أدوات مجانية</div>
+        <h3>أفضل أداة مجانية لإضفاء الطابع البشري على نصوص الذكاء الاصطناعي</h3>
+        <p>مقارنة بين أفضل الأدوات المجانية لتحويل نصوص AI في 2025.</p>
+        <div class="card-footer"><span class="card-date">مايو 2026</span><a href="https://humanizeit.online/blog/ar-blog-2.html" class="card-link">اقرأ المزيد →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇸🇦</span> العربية</div><span class="read-time">٥ دقائق</span></div>
+        <div class="card-tag">Turnitin</div>
+        <h3>هل يكتشف Turnitin نصوص الذكاء الاصطناعي؟ كل ما تحتاج معرفته</h3>
+        <p>شرح كامل لكيفية عمل Turnitin وكيف تحمي نفسك منه مجاناً.</p>
+        <div class="card-footer"><span class="card-date">مايو 2026</span><a href="https://humanizeit.online/blog/ar-blog-3.html" class="card-link">اقرأ المزيد →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇸🇦</span> العربية</div><span class="read-time">٥ دقائق</span></div>
+        <div class="card-tag">GPTZero</div>
+        <h3>كيف تتجاوز GPTZero — خطوات مضمونة ومجانية</h3>
+        <p>دليل خطوة بخطوة لتجاوز كاشف GPTZero بنجاح في كل مرة.</p>
+        <div class="card-footer"><span class="card-date">مايو 2026</span><a href="https://humanizeit.online/blog/ar-blog-4.html" class="card-link">اقرأ المزيد →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇸🇦</span> العربية</div><span class="read-time">٥ دقائق</span></div>
+        <div class="card-tag">ChatGPT</div>
+        <h3>كيف تجعل نص ChatGPT يبدو طبيعياً وإنسانياً</h3>
+        <p>تقنيات فعّالة لتحويل نصوص ChatGPT إلى أسلوب كتابة بشري مقنع.</p>
+        <div class="card-footer"><span class="card-date">مايو 2026</span><a href="https://humanizeit.online/blog/ar-blog-5.html" class="card-link">اقرأ المزيد →</a></div>
+      </div></div>
+
+    </div>
+
+    <!-- HINDI BLOGS -->
+    <div class="section-title">🇮🇳 Hindi Guides — हिंदी गाइड</div>
+    <div class="grid">
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇮🇳</span> हिंदी</div><span class="read-time">५ मिनट</span></div>
+        <div class="card-tag">मुफ्त गाइड</div>
+        <h3>AI टेक्स्ट को अनडिटेक्टेबल कैसे बनाएं — पूरी गाइड</h3>
+        <p>AI जनरेटेड टेक्स्ट को इंसानी लेखन में बदलें और GPTZero से बचें।</p>
+        <div class="card-footer"><span class="card-date">मई 2026</span><a href="https://humanizeit.online/blog/hi-blog-1.html" class="card-link">और पढ़ें →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇮🇳</span> हिंदी</div><span class="read-time">५ मिनट</span></div>
+        <div class="card-tag">मुफ्त टूल</div>
+        <h3>2025 का सबसे अच्छा मुफ्त AI Humanizer टूल</h3>
+        <p>शीर्ष AI humanizer टूल्स की तुलना — जो वास्तव में काम करता है।</p>
+        <div class="card-footer"><span class="card-date">मई 2026</span><a href="https://humanizeit.online/blog/hi-blog-2.html" class="card-link">और पढ़ें →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇮🇳</span> हिंदी</div><span class="read-time">५ मिनट</span></div>
+        <div class="card-tag">Turnitin</div>
+        <h3>क्या Turnitin AI टेक्स्ट पकड़ता है? सब कुछ जानें</h3>
+        <p>Turnitin कैसे काम करता है और इससे कैसे बचें — पूरी जानकारी।</p>
+        <div class="card-footer"><span class="card-date">मई 2026</span><a href="https://humanizeit.online/blog/hi-blog-3.html" class="card-link">और पढ़ें →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇮🇳</span> हिंदी</div><span class="read-time">५ मिनट</span></div>
+        <div class="card-tag">GPTZero</div>
+        <h3>GPTZero को कैसे बायपास करें — स्टेप-बाय-स्टेप गाइड</h3>
+        <p>GPTZero detection से बचने के लिए सबसे असरदार तरीके।</p>
+        <div class="card-footer"><span class="card-date">मई 2026</span><a href="https://humanizeit.online/blog/hi-blog-4.html" class="card-link">और पढ़ें →</a></div>
+      </div></div>
+
+      <div class="card"><div class="card-inner">
+        <div class="card-top"><div class="lang-badge"><span class="lang-flag">🇮🇳</span> हिंदी</div><span class="read-time">५ मिनट</span></div>
+        <div class="card-tag">ChatGPT</div>
+        <h3>ChatGPT टेक्स्ट को इंसानी आवाज़ कैसे दें</h3>
+        <p>ChatGPT के रोबोटिक टेक्स्ट को स्वाभाविक और मानवीय बनाने के आसान तरीके।</p>
+        <div class="card-footer"><span class="card-date">मई 2026</span><a href="https://humanizeit.online/blog/hi-blog-5.html" class="card-link">और पढ़ें →</a></div>
+      </div></div>
 
     </div>
 
