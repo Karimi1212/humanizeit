@@ -3,22 +3,22 @@
   "routes": [
     {
       "src": "^/(.*)",
-      "has": [{"type": "host", "value": "www.humanizeit.online"}],
+      "has": [{ "type": "host", "value": "www.humanizeit.online" }],
       "dest": "https://humanizeit.online/$1",
-      "status": 301
+      "status": 301,
+      "headers": { "Location": "https://humanizeit.online/$1" }
     },
     {
-      "src": "^/(.*)",
-      "has": [{"type": "host", "value": "http://humanizeit.online"}],
-      "dest": "https://humanizeit.online/$1",
-      "status": 301
+      "src": "^/index\\.html$",
+      "status": 301,
+      "headers": { "Location": "https://humanizeit.online/" }
     },
-    { "src": "/api/humanize", "dest": "/api/humanize.js" },
-    { "src": "/", "dest": "/index.html" },
-    { "src": "/index.html", "headers": { "Location": "/" }, "status": 301 },
-    { "src": "/login.html", "dest": "/login.html" },
-    { "src": "/privacy.html", "dest": "/privacy.html" },
-    { "src": "/refund.html", "dest": "/refund.html" },
-    { "src": "/terms.html", "dest": "/terms.html" }
+    { "src": "^/api/humanize$", "dest": "/api/humanize.js" },
+    { "src": "^/$", "dest": "/index.html" },
+    { "src": "^/login\\.html$", "dest": "/login.html" },
+    { "src": "^/privacy\\.html$", "dest": "/privacy.html" },
+    { "src": "^/refund\\.html$", "dest": "/refund.html" },
+    { "src": "^/terms\\.html$", "dest": "/terms.html" },
+    { "src": "^/(.*)", "dest": "/$1" }
   ]
 }
