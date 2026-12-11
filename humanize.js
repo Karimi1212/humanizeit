@@ -1,62 +1,93 @@
+import admin from 'firebase-admin';
+
+if (!admin.apps.length) {
+  admin.initializeApp({
+    credential: admin.credential.cert({
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n')
+    })
+  });
+}
+const db = admin.firestore();
+
+if (!global.rateLimit) global.rateLimit = {};
+
+function checkRate(ip) {
+  const now = Date.now();
+  if (!global.rateLimit[ip] || now - global.rateLimit[ip].start > 60000) {
+    global.rateLimit[ip] = { count: 1, start: now };
+    return true;
+  }
+  if (global.rateLimit[ip].count >= 10) return false;
+  global.rateLimit[ip].count++;
+  return true;
+}
+
 export default async function handler(req, res) {
-  // Allow requests from your website only
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { text, mode } = req.body;
+  const ip = req.headers['x-forwarded-for']?.split(',')[0] || 'unknown';
+  if (!checkRate(ip)) return res.status(429).json({ error: 'Too many requests. Wait 1 minute.', rateLimited: true });
 
+  const { text, mode } = req.body;
   if (!text) return res.status(400).json({ error: 'No text provided' });
-  if (text.split(/\s+/).filter(Boolean).length > 500) {
-    return res.status(400).json({ error: 'Text exceeds 500 words limit' });
+  const clean = text.replace(/<[^>]*>/g, '').trim();
+  if (!clean) return res.status(400).json({ error: 'Invalid text' });
+  const words = clean.split(/\s+/).filter(Boolean).length;
+
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  let isPro = false;
+
+  if (token) {
+    try {
+      const decoded = await admin.auth().verifyIdToken(token);
+      const userId = decoded.uid;
+      const profileRef = db.collection('profiles').doc(userId);
+      const snap = await profileRef.get();
+
+      if (snap.exists) {
+        const profile = snap.data();
+        isPro = profile.plan === 'pro';
+        const today = new Date().toISOString().split('T')[0];
+        const isNewDay = profile.last_request_date !== today;
+        const todayCount = isNewDay ? 0 : (profile.requests_today || 0);
+        if (!isPro && todayCount >= 5) return res.status(429).json({ error: 'Daily limit reached! Upgrade to Pro.', limitReached: true });
+        if (!isPro && words > 500) return res.status(400).json({ error: 'Free plan: max 500 words.' });
+        await profileRef.update({ requests_today: todayCount + 1, last_request_date: today });
+      } else {
+        /* No profile yet (shouldn't normally happen) — create a default free one */
+        await profileRef.set({
+          email: decoded.email || '',
+          plan: 'free',
+          is_pro: false,
+          requests_today: 1,
+          last_request_date: new Date().toISOString().split('T')[0],
+          created_at: admin.firestore.FieldValue.serverTimestamp()
+        });
+      }
+    } catch (e) { console.error('Auth error:', e); }
+  } else {
+    if (words > 300) return res.status(400).json({ error: 'Sign up free for up to 500 words!' });
   }
 
-  const modePrompts = {
-    standard: "Rewrite this AI-generated text to sound natural and human. Use varied sentence lengths, contractions, and conversational flow. Remove all robotic filler phrases.",
-    academic: "Rewrite this AI-generated text to sound like a knowledgeable human academic. Keep scholarly tone but remove robotic patterns. Sound thoughtful and genuine.",
-    casual: "Rewrite this in a very casual, friendly, conversational tone. Like texting a smart friend. Short punchy sentences, contractions, informal but clear.",
-    formal: "Rewrite this in a polished, professional, formal tone. Like a senior expert writing a report. Sophisticated but not robotic.",
-    creative: "Rewrite this with creative flair. Vivid language, unique expressions, rhythm and flow. Make it memorable while keeping the original meaning."
-  };
-
-  const systemPrompt = `You are an expert human writer. Rewrite AI-generated text so it sounds completely natural and human.
-
-RULES:
-- Keep ALL original meaning and facts
-- Use varied sentence lengths
-- Use natural contractions (don't, it's, you'll, we've)
-- REMOVE: "It is important to note", "Furthermore", "Moreover", "In conclusion", "It is worth mentioning", "In today's world", "Delve into", "It is essential to", "Notably", "Additionally"
-- Never add preamble — output the rewritten text directly
-
-${modePrompts[mode] || modePrompts.standard}`;
+  const modes = { standard: "Rewrite naturally.", academic: "Rewrite scholarly.", casual: "Rewrite casually.", formal: "Rewrite formally.", creative: "Rewrite creatively." };
+  const system = `You are an expert human writer. Rewrite AI text to sound completely natural. Keep ALL meaning. Use contractions. Remove robotic phrases. Output ONLY the rewritten text. ${modes[mode] || modes.standard}`;
 
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 1024,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: `Rewrite this:\n\n${text}` }]
-      })
+      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 1024, system, messages: [{ role: 'user', content: `Rewrite:\n\n${clean}` }] })
     });
-
-    const data = await response.json();
-
-    if (data.content?.[0]?.text) {
-      return res.status(200).json({ result: data.content[0].text });
-    } else {
-      return res.status(500).json({ error: 'AI error. Please try again.' });
-    }
-  } catch (error) {
-    return res.status(500).json({ error: 'Server error. Please try again.' });
+    const data = await r.json();
+    if (data.content?.[0]?.text) return res.status(200).json({ result: data.content[0].text });
+    return res.status(500).json({ error: 'AI error' });
+  } catch(e) {
+    return res.status(500).json({ error: 'Server error' });
   }
 }
