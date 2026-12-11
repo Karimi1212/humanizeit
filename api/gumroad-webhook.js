@@ -1,11 +1,17 @@
 // api/gumroad-webhook.js
-import { createClient } from '@supabase/supabase-js';
+import admin from 'firebase-admin';
 import crypto from 'crypto';
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SECRET_KEY
-);
+if (!admin.apps.length) {
+  admin.initializeApp({
+    credential: admin.credential.cert({
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n')
+    })
+  });
+}
+const db = admin.firestore();
 
 // Verify the request actually came from Gumroad
 function verifyGumroadSignature(req) {
@@ -31,6 +37,15 @@ function verifyGumroadSignature(req) {
   } catch {
     return false;
   }
+}
+
+async function setPlanByEmail(email, planFields) {
+  const snap = await db.collection('profiles').where('email', '==', email).get();
+  if (snap.empty) return { updated: 0 };
+  const batch = db.batch();
+  snap.forEach(doc => batch.update(doc.ref, planFields));
+  await batch.commit();
+  return { updated: snap.size };
 }
 
 export default async function handler(req, res) {
@@ -61,13 +76,10 @@ export default async function handler(req, res) {
   try {
     // ✅ CASE 1: Successful sale → upgrade to Pro
     if (data.sale_id && !data.refunded && !data.subscription_ended_at) {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ plan: 'pro', is_pro: true })
-        .eq('email', email);
-
-      if (error) {
-        console.error('Supabase update error:', error);
+      try {
+        await setPlanByEmail(email, { plan: 'pro', is_pro: true });
+      } catch (error) {
+        console.error('Firestore update error:', error);
         return res.status(500).json({ error: 'Failed to upgrade user' });
       }
       console.log(`✅ Upgraded ${email} to Pro`);
@@ -76,13 +88,10 @@ export default async function handler(req, res) {
 
     // ❌ CASE 2: Refund → downgrade to Free
     if (data.refunded) {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ plan: 'free', is_pro: false })
-        .eq('email', email);
-
-      if (error) {
-        console.error('Supabase downgrade error:', error);
+      try {
+        await setPlanByEmail(email, { plan: 'free', is_pro: false });
+      } catch (error) {
+        console.error('Firestore downgrade error:', error);
         return res.status(500).json({ error: 'Failed to downgrade user' });
       }
       console.log(`⬇️ Downgraded ${email} to Free (refund)`);
@@ -91,13 +100,10 @@ export default async function handler(req, res) {
 
     // ❌ CASE 3: Subscription cancelled or ended → downgrade to Free
     if (data.subscription_ended_at || data.cancelled) {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ plan: 'free', is_pro: false })
-        .eq('email', email);
-
-      if (error) {
-        console.error('Supabase downgrade error:', error);
+      try {
+        await setPlanByEmail(email, { plan: 'free', is_pro: false });
+      } catch (error) {
+        console.error('Firestore downgrade error:', error);
         return res.status(500).json({ error: 'Failed to downgrade user' });
       }
       console.log(`⬇️ Downgraded ${email} to Free (subscription ended/cancelled)`);
