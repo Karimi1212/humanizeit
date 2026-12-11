@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <style>
 :root {
   --white:        #ffffff;
@@ -407,12 +408,18 @@ body {
 </div>
 
 <script>
-const SUPABASE_URL = 'https://fiofgbtouimvxrlhyous.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi';
-const ADMIN_EMAIL  = 'hayatullahkarimi1212@gmail.com';
+const firebaseConfig = {
+  apiKey: "AIzaSyAQy5jfKeRcAE1fhU-P9sVQEOqXFuHc7As",
+  authDomain: "humanizeit-4e96b.firebaseapp.com",
+  projectId: "humanizeit-4e96b",
+  storageBucket: "humanizeit-4e96b.firebasestorage.app",
+  messagingSenderId: "64702871757",
+  appId: "1:64702871757:web:a267be0ab8423a5996d184"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
 
-const { createClient } = supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const ADMIN_EMAIL = 'hayatullahkarimi1212@gmail.com';
 
 async function adminLogin() {
   const email = document.getElementById('admin-email').value.trim();
@@ -425,12 +432,13 @@ async function adminLogin() {
     err.style.display = 'block'; return;
   }
 
-  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-  if (error) {
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+    showDashboard(email);
+  } catch (error) {
     err.textContent = error.message;
-    err.style.display = 'block'; return;
+    err.style.display = 'block';
   }
-  showDashboard(email);
 }
 
 function showDashboard(email) {
@@ -444,12 +452,19 @@ async function loadData() {
   document.getElementById('last-updated').textContent =
     'Last updated: ' + new Date().toLocaleString();
 
-  const { data: profiles, error } = await sb
-    .from('profiles').select('*').order('created_at', { ascending: false });
-
-  if (error || !profiles) {
+  let profiles;
+  try {
+    const user = auth.currentUser;
+    const token = await user.getIdToken();
+    const res = await fetch('/api/admin-users', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) throw new Error('Request failed');
+    const data = await res.json();
+    profiles = data.profiles;
+  } catch (e) {
     document.getElementById('users-list').innerHTML =
-      '<div class="table-empty">Error loading users. Check Supabase RLS policies.</div>';
+      '<div class="table-empty">Error loading users.</div>';
     return;
   }
 
@@ -470,7 +485,7 @@ async function loadData() {
   }
 
   document.getElementById('users-list').innerHTML = profiles.map(p => {
-    const joined     = new Date(p.created_at).toLocaleDateString();
+    const joined     = p.created_at ? new Date(p.created_at).toLocaleDateString() : '—';
     const lastActive = p.last_request_date || 'Never';
     const badge      = p.plan === 'pro'
       ? '<span class="plan-badge plan-pro">PRO</span>'
@@ -487,14 +502,14 @@ async function loadData() {
 }
 
 async function logout() {
-  await sb.auth.signOut();
+  await auth.signOut();
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('dashboard').style.display = 'none';
 }
 
-sb.auth.getSession().then(({ data }) => {
-  if (data.session?.user?.email === ADMIN_EMAIL) {
-    showDashboard(data.session.user.email);
+auth.onAuthStateChanged((user) => {
+  if (user?.email === ADMIN_EMAIL) {
+    showDashboard(user.email);
   }
 });
 </script>
