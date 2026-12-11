@@ -1,9 +1,15 @@
-import { createClient } from '@supabase/supabase-js';
+import admin from 'firebase-admin';
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SECRET_KEY
-);
+if (!admin.apps.length) {
+  admin.initializeApp({
+    credential: admin.credential.cert({
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n')
+    })
+  });
+}
+const db = admin.firestore();
 
 if (!global.rateLimit) global.rateLimit = {};
 
@@ -36,25 +42,35 @@ export default async function handler(req, res) {
 
   const token = req.headers.authorization?.replace('Bearer ', '');
   let isPro = false;
-  let userId = null;
 
   if (token) {
     try {
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (user) {
-        userId = user.id;
-        const { data: profile } = await supabase.from('profiles').select('*').eq('id', userId).single();
-        if (profile) {
-          isPro = profile.plan === 'pro';
-          const today = new Date().toISOString().split('T')[0];
-          const isNewDay = profile.last_request_date !== today;
-          const todayCount = isNewDay ? 0 : profile.requests_today;
-          if (!isPro && todayCount >= 5) return res.status(429).json({ error: 'Daily limit reached! Upgrade to Pro.', limitReached: true });
-          if (!isPro && words > 500) return res.status(400).json({ error: 'Free plan: max 500 words.' });
-          await supabase.from('profiles').update({ requests_today: todayCount + 1, last_request_date: today }).eq('id', userId);
-        }
+      const decoded = await admin.auth().verifyIdToken(token);
+      const userId = decoded.uid;
+      const profileRef = db.collection('profiles').doc(userId);
+      const snap = await profileRef.get();
+
+      if (snap.exists) {
+        const profile = snap.data();
+        isPro = profile.plan === 'pro';
+        const today = new Date().toISOString().split('T')[0];
+        const isNewDay = profile.last_request_date !== today;
+        const todayCount = isNewDay ? 0 : (profile.requests_today || 0);
+        if (!isPro && todayCount >= 5) return res.status(429).json({ error: 'Daily limit reached! Upgrade to Pro.', limitReached: true });
+        if (!isPro && words > 500) return res.status(400).json({ error: 'Free plan: max 500 words.' });
+        await profileRef.update({ requests_today: todayCount + 1, last_request_date: today });
+      } else {
+        /* No profile yet (shouldn't normally happen) — create a default free one */
+        await profileRef.set({
+          email: decoded.email || '',
+          plan: 'free',
+          is_pro: false,
+          requests_today: 1,
+          last_request_date: new Date().toISOString().split('T')[0],
+          created_at: admin.firestore.FieldValue.serverTimestamp()
+        });
       }
-    } catch(e) { console.error('Auth error:', e); }
+    } catch (e) { console.error('Auth error:', e); }
   } else {
     if (words > 300) return res.status(400).json({ error: 'Sign up free for up to 500 words!' });
   }
