@@ -1736,35 +1736,47 @@ footer {
 </div>
 
 <script>
-/* ─── Supabase lazy loader ─── */
-let _sb = null;
-async function getSB() {
-  if (_sb) return _sb;
+/* ─── Firebase lazy loader ─── */
+let _fbReady = null;
+async function getAuth() {
+  if (_fbReady) return _fbReady;
   await new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.src = 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js';
     s.onload = res; s.onerror = rej;
     document.head.appendChild(s);
   });
-  _sb = supabase.createClient(
-    'https://fiofgbtouimvxrlhyous.supabase.co',
-    'sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi'
-  );
-  return _sb;
+  await new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js';
+    s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  firebase.initializeApp({
+    apiKey: "AIzaSyAQy5jfKeRcAE1fhU-P9sVQEOqXFuHc7As",
+    authDomain: "humanizeit-4e96b.firebaseapp.com",
+    projectId: "humanizeit-4e96b",
+    storageBucket: "humanizeit-4e96b.firebasestorage.app",
+    messagingSenderId: "64702871757",
+    appId: "1:64702871757:web:a267be0ab8423a5996d184"
+  });
+  _fbReady = firebase.auth();
+  return _fbReady;
 }
 
-/* ─── Supabase Auth (display only — limit is enforced client-side regardless) ─── */
-let currentSession = null;
+/* ─── Firebase Auth (display only — limit is enforced client-side regardless) ─── */
+let currentUser = null;
 
 (async () => {
   try {
-    const sb = await getSB();
-    const { data: { session } } = await sb.auth.getSession();
-    currentSession = session;
-    if (session?.user) {
+    const auth = await getAuth();
+    await new Promise(resolve => {
+      auth.onAuthStateChanged(user => { currentUser = user; resolve(); });
+    });
+    if (currentUser) {
       document.getElementById('auth-buttons').style.display = 'none';
       document.getElementById('user-menu').style.display = 'flex';
-      const email = session.user.email;
+      const email = currentUser.email;
       document.getElementById('user-initial').textContent = email[0].toUpperCase();
       document.getElementById('user-email-short').textContent = email.split('@')[0];
       document.getElementById('user-email-full').textContent = email;
@@ -1775,8 +1787,8 @@ let currentSession = null;
 
 async function logout() {
   try {
-    const sb = await getSB();
-    await sb.auth.signOut();
+    const auth = await getAuth();
+    await auth.signOut();
     location.reload();
   } catch(e) {}
 }
@@ -1929,7 +1941,9 @@ async function humanize() {
   setStatus('Humanizing…', 'default', true);
 
   const headers = { 'Content-Type': 'application/json' };
-  if (currentSession?.access_token) headers['Authorization'] = 'Bearer ' + currentSession.access_token;
+  if (currentUser) {
+    try { headers['Authorization'] = 'Bearer ' + await currentUser.getIdToken(); } catch(e) {}
+  }
 
   try {
     const res = await fetch('/api/humanize', {
