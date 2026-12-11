@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <style>
 :root {
   --white:        #ffffff;
@@ -275,10 +277,18 @@ nav {
 </div>
 
 <script>
-const SUPABASE_URL = 'https://fiofgbtouimvxrlhyous.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_uH7qR69R6up7lbvXPZwb2A_7Ps6a2gi';
-const { createClient } = supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+/* ── Firebase ── */
+const firebaseConfig = {
+  apiKey: "AIzaSyAQy5jfKeRcAE1fhU-P9sVQEOqXFuHc7As",
+  authDomain: "humanizeit-4e96b.firebaseapp.com",
+  projectId: "humanizeit-4e96b",
+  storageBucket: "humanizeit-4e96b.firebasestorage.app",
+  messagingSenderId: "64702871757",
+  appId: "1:64702871757:web:a267be0ab8423a5996d184"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 
 const SITE_KEY = '6LcO8s4sAAAAAPmjMWU8uSfKBBCH6eMZsS84lwRq';
 let loginWidgetId = null;
@@ -325,6 +335,20 @@ async function verifyCaptcha(token) {
   } catch { return true; }
 }
 
+/* Turn Firebase's verbose error codes into the kind of plain message users expect */
+function friendlyAuthError(error) {
+  const map = {
+    'auth/invalid-credential': 'Invalid login credentials.',
+    'auth/invalid-email': 'Please enter a valid email address.',
+    'auth/user-not-found': 'Invalid login credentials.',
+    'auth/wrong-password': 'Invalid login credentials.',
+    'auth/email-already-in-use': 'An account with this email already exists.',
+    'auth/weak-password': 'Password must be at least 6 characters.',
+    'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.'
+  };
+  return map[error.code] || error.message;
+}
+
 async function login() {
   const email = document.getElementById('login-email').value.trim();
   const pass  = document.getElementById('login-pass').value;
@@ -345,14 +369,14 @@ async function login() {
   }
 
   btn.textContent = 'Signing in...';
-  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-  if (error) {
-    setMsg('login-msg', error.message, 'error');
-    grecaptcha.reset(loginWidgetId);
-    btn.disabled = false; btn.textContent = 'Sign In →';
-  } else {
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
     setMsg('login-msg', '✓ Success! Redirecting...', 'success');
     setTimeout(() => window.location.href = '/', 1000);
+  } catch (error) {
+    setMsg('login-msg', friendlyAuthError(error), 'error');
+    grecaptcha.reset(loginWidgetId);
+    btn.disabled = false; btn.textContent = 'Sign In →';
   }
 }
 
@@ -377,18 +401,28 @@ async function signup() {
   }
 
   btn.textContent = 'Creating account...';
-  const { error } = await sb.auth.signUp({ email, password: pass });
-  if (error) {
-    setMsg('signup-msg', error.message, 'error');
-    grecaptcha.reset(signupWidgetId);
-    btn.disabled = false; btn.textContent = 'Create Account →';
-  } else {
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    /* Create the matching profile doc — this replaces the DB trigger Supabase used to run */
+    await db.collection('profiles').doc(cred.user.uid).set({
+      email: email,
+      plan: 'free',
+      is_pro: false,
+      requests_today: 0,
+      last_request_date: '',
+      created_at: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    try { await cred.user.sendEmailVerification(); } catch (e) {}
     setMsg('signup-msg', '✓ Account created! Check your email to verify.', 'success');
     btn.textContent = 'Done!';
+  } catch (error) {
+    setMsg('signup-msg', friendlyAuthError(error), 'error');
+    grecaptcha.reset(signupWidgetId);
+    btn.disabled = false; btn.textContent = 'Create Account →';
   }
 }
 
-sb.auth.getSession().then(({ data }) => { if (data.session) window.location.href = '/'; });
+auth.onAuthStateChanged((user) => { if (user) window.location.href = '/'; });
 </script>
 <script src="https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit" async defer></script>
 </body>
