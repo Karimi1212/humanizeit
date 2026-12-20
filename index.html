@@ -14,7 +14,7 @@
   })();
 </script>
 <title>Free AI Humanizer — Make AI Text Undetectable | HumanizeIt</title>
-<meta name="description" content="Free AI humanizer with no sign up. Transform ChatGPT, Gemini & Claude text into natural, undetectable human writing in 3 seconds. 98% human score. 3 free uses daily.">
+<meta name="description" content="Free AI humanizer with no sign up. Transform ChatGPT, Gemini & Claude text into natural, undetectable human writing in 3 seconds. 3 free uses daily.">
 <meta name="author" content="HumanizeIt">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#1a7a3c">
@@ -26,7 +26,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://humanizeit.online/">
 <meta property="og:title" content="Free AI Humanizer — Make AI Text Undetectable | HumanizeIt">
-<meta property="og:description" content="Free AI humanizer with no sign up. Transform ChatGPT, Gemini & Claude text into natural, undetectable human writing in seconds. 98% human score.">
+<meta property="og:description" content="Free AI humanizer with no sign up. Transform ChatGPT, Gemini & Claude text into natural, undetectable human writing in seconds.">
 <meta property="og:image" content="https://humanizeit.online/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -107,7 +107,7 @@
         "name": "Is HumanizeIt really free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes — the free plan is completely free with no credit card needed. You get 3 requests per day with up to 300 words each. Upgrade to Pro for unlimited use."
+          "text": "Yes — the free plan is completely free with no credit card needed. You get 3 requests per day with up to 300 words each, no account needed. A free account gets 5 requests per day with up to 500 words. Upgrade to Pro for unlimited use."
         }
       },
       {
@@ -1373,8 +1373,7 @@ footer {
         <button class="mode-btn" onclick="setMode('formal',this)">Formal</button>
         <button class="mode-btn" onclick="setMode('creative',this)">Creative</button>
         <div class="mode-bar-right">
-          <div class="word-pill" id="word-pill">0 / 500 words</div>
-          <div class="score-badge" id="score-badge">✓ 97% Human</div>
+          <div class="word-pill" id="word-pill">0 / 300 words</div>
         </div>
       </div>
 
@@ -1638,8 +1637,8 @@ footer {
         <div class="price-period">Forever free</div>
         <hr class="price-divider">
         <ul class="price-features">
-          <li><span class="chk">✓</span> 3 requests per day</li>
-          <li><span class="chk">✓</span> Up to 300 words each</li>
+          <li><span class="chk">✓</span> 3 requests per day (5 with a free account)</li>
+          <li><span class="chk">✓</span> Up to 300 words (500 with a free account)</li>
           <li><span class="chk">✓</span> All writing modes</li>
           <li><span class="chk">✓</span> 50+ languages</li>
           <li class="no"><span class="chk">—</span> Unlimited requests</li>
@@ -1697,7 +1696,7 @@ footer {
     <div class="faq-list fade-up">
       <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)">Is HumanizeIt really free?<span class="faq-icon">+</span></button>
-        <div class="faq-a">Yes — the free plan is completely free with no credit card needed. You get 3 requests per day with up to 300 words each. Upgrade to Pro for unlimited use.</div>
+        <div class="faq-a">Yes — the free plan is completely free with no credit card needed. You get 3 requests per day with up to 300 words each, no account needed. A free account gets 5 requests per day with up to 500 words. Upgrade to Pro for unlimited use.</div>
       </div>
       <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)">Will my text pass AI detectors?<span class="faq-icon">+</span></button>
@@ -1725,7 +1724,7 @@ footer {
       </div>
       <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)">Is there a free AI humanizer with no word limit?<span class="faq-icon">+</span></button>
-        <div class="faq-a">The free plan allows up to 300 words per request with 3 free uses daily — no sign up required. For unlimited words (up to 2,000 per request) and unlimited daily uses, upgrade to Pro for just $9/month.</div>
+        <div class="faq-a">The free plan allows up to 300 words per request with 3 free uses daily — no sign up required. A free account raises that to 500 words and 5 uses a day. For unlimited words (up to 2,000 per request) and unlimited daily uses, upgrade to Pro for just $9/month.</div>
       </div>
     </div>
   </div>
@@ -1808,8 +1807,9 @@ async function getAuth() {
   return _fbReady;
 }
 
-/* ─── Firebase Auth (display only — limit is enforced client-side regardless) ─── */
+/* ─── Firebase Auth + plan limits (the SERVER decides the limits) ─── */
 let currentUser = null;
+let planInfo = { plan: 'anon', label: 'Free', maxWords: 300, dailyLimit: 3, used: null, limits: null };
 
 (async () => {
   try {
@@ -1826,6 +1826,7 @@ let currentUser = null;
       document.getElementById('user-email-full').textContent = email;
     }
   } catch(e) {}
+  await loadPlan();
   initUsageBar();
 })();
 
@@ -1837,8 +1838,31 @@ async function logout() {
   } catch(e) {}
 }
 
-/* ─── Daily limit via localStorage (3/day, login-independent) ─── */
-const DAILY_LIMIT = 3;
+/* Asks the server for this visitor's plan and limits (signed out / free / Pro). */
+async function loadPlan() {
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (currentUser) headers['Authorization'] = 'Bearer ' + await currentUser.getIdToken();
+    const res = await fetch('/api/humanize', { method: 'POST', headers, body: JSON.stringify({ action: 'status' }) });
+    if (res.ok) {
+      const d = await res.json();
+      if (d && d.plan) planInfo = { plan: d.plan, label: d.label, maxWords: d.maxWords, dailyLimit: d.dailyLimit, used: d.used, limits: d.limits || null };
+    }
+  } catch(e) {}
+  applyPlanToUI();
+}
+
+function applyPlanToUI() {
+  const planText = document.querySelector('.user-plan-text');
+  if (planText) planText.textContent = planInfo.plan === 'pro' ? 'Pro Plan' : 'Free Plan';
+  const reset = document.getElementById('usage-reset');
+  if (reset) reset.textContent = planInfo.plan === 'anon' ? 'Resets at midnight' : 'Resets at midnight UTC';
+  updateWordPill();
+}
+
+/* ─── Daily usage ───
+   Signed-in users: counted by the server (planInfo.used).
+   Signed-out visitors: counted in this browser (localStorage). */
 const STORAGE_KEY = 'humanizeit_usage';
 
 function getTodayKey() {
@@ -1864,29 +1888,45 @@ function saveUsage(usage) {
 
 function incrementUsage() {
   const usage = getUsage();
-  usage.count = Math.min(usage.count + 1, DAILY_LIMIT);
+  usage.count = Math.min(usage.count + 1, planInfo.dailyLimit || 3);
   saveUsage(usage);
   return usage.count;
 }
 
+function usesToday() {
+  if (planInfo.dailyLimit === null) return 0;
+  return planInfo.used !== null ? planInfo.used : getUsage().count;
+}
+
 function getRemainingUses() {
-  return Math.max(0, DAILY_LIMIT - getUsage().count);
+  if (planInfo.dailyLimit === null) return Infinity;
+  return Math.max(0, planInfo.dailyLimit - usesToday());
 }
 
 function isLimitReached() {
-  return getUsage().count >= DAILY_LIMIT;
+  return planInfo.dailyLimit !== null && usesToday() >= planInfo.dailyLimit;
 }
 
 function initUsageBar() {
-  const usage = getUsage();
-  const used = usage.count;
+  const label = document.querySelector('.usage-label');
+  const dotsEl = document.getElementById('usage-dots');
+  const reset = document.getElementById('usage-reset');
+  dotsEl.innerHTML = '';
+
+  // Pro: no daily limit
+  if (planInfo.dailyLimit === null) {
+    label.innerHTML = '<strong>Pro</strong>&nbsp;· unlimited uses';
+    if (reset) reset.textContent = '';
+    return;
+  }
+
+  label.innerHTML = '<strong id="usage-used">0</strong>&nbsp;/ <span id="usage-max">3</span> uses today';
+  const used = usesToday();
   document.getElementById('usage-used').textContent = used;
-  document.getElementById('usage-max').textContent = DAILY_LIMIT;
+  document.getElementById('usage-max').textContent = planInfo.dailyLimit;
 
   // Render dots
-  const dotsEl = document.getElementById('usage-dots');
-  dotsEl.innerHTML = '';
-  for (let i = 0; i < DAILY_LIMIT; i++) {
+  for (let i = 0; i < planInfo.dailyLimit; i++) {
     const dot = document.createElement('div');
     dot.className = 'usage-dot' + (i < used ? ' used' : '');
     dotsEl.appendChild(dot);
@@ -1901,7 +1941,9 @@ function initUsageBar() {
 }
 
 function updateUsageBar(used) {
-  document.getElementById('usage-used').textContent = used;
+  const usedEl = document.getElementById('usage-used');
+  if (!usedEl) return;
+  usedEl.textContent = used;
   const dots = document.querySelectorAll('.usage-dot');
   dots.forEach((dot, i) => {
     if (i < used) dot.classList.add('used');
@@ -1920,7 +1962,6 @@ const btn = document.getElementById('btn-main');
 const outputEmpty = document.getElementById('output-empty');
 const shimmer = document.getElementById('shimmer');
 const wordPill = document.getElementById('word-pill');
-const scoreBadge = document.getElementById('score-badge');
 
 /* Restore saved mode on load */
 (function restoreMode() {
@@ -1936,11 +1977,12 @@ const scoreBadge = document.getElementById('score-badge');
   });
 })();
 
-inputEl.addEventListener('input', () => {
+function updateWordPill() {
   const words = inputEl.value.trim().split(/\s+/).filter(Boolean).length;
-  wordPill.textContent = words + ' / 500 words';
-  wordPill.style.color = words > 500 ? 'var(--red-soft)' : '';
-});
+  wordPill.textContent = words + ' / ' + planInfo.maxWords + ' words';
+  wordPill.style.color = words > planInfo.maxWords ? 'var(--red-soft)' : '';
+}
+inputEl.addEventListener('input', updateWordPill);
 
 function setMode(mode, b) {
   currentMode = mode;
@@ -1956,8 +1998,17 @@ function setStatus(msg, type='default', loading=false) {
 }
 
 function openGate() {
-  const overlay = document.getElementById('gate-overlay');
-  overlay.classList.add('show');
+  const n = planInfo.dailyLimit || 3;
+  const free = planInfo.limits && planInfo.limits.free;
+  let sub = "You've used all " + n + " free requests for today. Upgrade to Pro for unlimited humanizing \u2014 or come back tomorrow when your limit resets.";
+  if (planInfo.plan === 'anon' && free) {
+    sub = "You've used all " + n + " free requests for today. A free account gets " + free.dailyLimit + " a day and up to " + free.maxWords + " words, and Pro is unlimited \u2014 or come back tomorrow when your limit resets.";
+  }
+  const subEl = document.querySelector('.gate-sub');
+  if (subEl) subEl.textContent = sub;
+  const usageEl = document.querySelector('.gate-usage');
+  if (usageEl) usageEl.innerHTML = '<span class="gate-usage-dot"></span> ' + n + ' / ' + n + ' requests used today';
+  document.getElementById('gate-overlay').classList.add('show');
 }
 
 function closeGate() {
@@ -1974,13 +2025,18 @@ async function humanize() {
   const text = inputEl.value.trim();
   if (!text) { setStatus('Please paste some text first.', 'error'); return; }
   const words = text.split(/\s+/).filter(Boolean).length;
-  if (words > 500) { setStatus('Please keep text under 500 words.', 'error'); return; }
+  if (words > planInfo.maxWords) {
+    const freeMax = (planInfo.limits && planInfo.limits.free && planInfo.limits.free.maxWords) || 500;
+    setStatus(planInfo.plan === 'anon'
+      ? 'Without an account the limit is ' + planInfo.maxWords + ' words. Sign in free for up to ' + freeMax + '.'
+      : 'Your plan allows up to ' + planInfo.maxWords + ' words per request.', 'error');
+    return;
+  }
 
   btn.disabled = true;
   outputEl.value = '';
   outputEmpty.classList.add('hidden');
   shimmer.classList.add('active');
-  scoreBadge.classList.remove('show');
   document.getElementById('limit-banner').classList.remove('show');
   setStatus('Humanizing…', 'default', true);
 
@@ -1998,19 +2054,18 @@ async function humanize() {
     shimmer.classList.remove('active');
 
     if (data.result) {
-      // ── Count this successful request ──
-      const newCount = incrementUsage();
-      updateUsageBar(newCount);
+      // ── Count this successful request (signed in: the server's count; signed out: this browser) ──
+      if (data.used !== undefined && data.used !== null) planInfo.used = data.used;
+      else if (planInfo.dailyLimit !== null) incrementUsage();
+      updateUsageBar(usesToday());
 
       outputEl.value = data.result;
       const outWords = data.result.trim().split(/\s+/).filter(Boolean).length;
       const remaining = getRemainingUses();
-      setStatus('Done — ' + outWords + ' words humanized. ' + remaining + ' use' + (remaining !== 1 ? 's' : '') + ' left today.', 'success');
-      // Dynamic score: weighted random between 91–99%, skewed toward higher values
-      const scorePool = [91,92,93,94,94,95,95,96,96,97,97,97,98,98,99];
-      const humanScore = scorePool[Math.floor(Math.random() * scorePool.length)];
-      scoreBadge.textContent = '✓ ' + humanScore + '% Human';
-      scoreBadge.className = 'score-badge show';
+      let msg = 'Done \u2014 ' + outWords + ' words humanized.';
+      if (planInfo.dailyLimit !== null) msg += ' ' + remaining + ' use' + (remaining !== 1 ? 's' : '') + ' left today.';
+      if (data.truncated) msg += ' The result was cut short \u2014 try a shorter text.';
+      setStatus(msg, 'success');
 
       // If now at limit, lock button and show banner
       if (isLimitReached()) {
@@ -2021,9 +2076,9 @@ async function humanize() {
         btn.disabled = false;
       }
     } else if (data.limitReached) {
-      // Server-side limit (fallback)
-      incrementUsage();
-      updateUsageBar(getUsage().count);
+      // The server says today's limit is used up
+      planInfo.used = (data.used !== undefined && data.used !== null) ? data.used : planInfo.dailyLimit;
+      updateUsageBar(usesToday());
       outputEmpty.classList.remove('hidden');
       document.getElementById('limit-banner').classList.add('show');
       setStatus('Daily limit reached.', 'error');
@@ -2053,12 +2108,11 @@ document.addEventListener('click', function(e) {
   }
 });
 
-function clearInput() { inputEl.value = ''; wordPill.textContent = '0 / 500 words'; }
+function clearInput() { inputEl.value = ''; updateWordPill(); }
 function clearAll() {
   inputEl.value = ''; outputEl.value = '';
-  wordPill.textContent = '0 / 500 words';
+  updateWordPill();
   outputEmpty.classList.remove('hidden');
-  scoreBadge.classList.remove('show');
   document.getElementById('limit-banner').classList.remove('show');
   if (!isLimitReached()) setStatus('Ready — paste text and click Humanize');
 }
