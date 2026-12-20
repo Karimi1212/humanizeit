@@ -4,6 +4,7 @@
     { "src": "^/blog/bypass-turnitin-ai-arabic$", "status": 410, "headers": { "X-Robots-Tag": "noindex" } },
     { "src": "^/blog/blog-ar\\.html$", "status": 410, "headers": { "X-Robots-Tag": "noindex" } },
     { "src": "^/blog/blog-hi\\.html$", "status": 410, "headers": { "X-Robots-Tag": "noindex" } },
+    { "src": "^/blog/hi-blog-1(\\.html)?$", "status": 301, "headers": { "Location": "https://humanizeit.online/blog/hi-blog-3.html" } },
     { "src": "^/blog/how-to-make-ai-text-undetectable$", "status": 301, "headers": { "Location": "https://humanizeit.online/blog/how-to-make-ai-text-undetectable.html" } },
     { "src": "^/blog/how-to-humanize-gemini-text$", "status": 301, "headers": { "Location": "https://humanizeit.online/blog/how-to-humanize-gemini-text.html" } },
     { "src": "^/blog/ai-text-vs-human-text$", "status": 301, "headers": { "Location": "https://humanizeit.online/blog/ai-text-vs-human-text.html" } },
